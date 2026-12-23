@@ -43,13 +43,13 @@
   </svg>
 
   <div class="app" id="app">
-    <!-- Title bar (macOS: overlay traffic lights + title; Windows: custom caption + controls) -->
-    <header class="titlebar" id="titlebar" data-tauri-drag-region>
+    <!-- Title bar (macOS: native overlay traffic lights, no custom band — toolbar is the top bar
+         and carries the drag region; Windows: custom caption + controls) -->
+    <header class="titlebar win-only" id="titlebar" data-tauri-drag-region>
       <div class="titlebar-left" data-tauri-drag-region>
-        <svg class="icon title-app-icon win-only" aria-hidden="true"><use href="#i-archive"/></svg>
+        <svg class="icon title-app-icon" aria-hidden="true"><use href="#i-archive"/></svg>
       </div>
-      <span class="titlebar-mode" id="titlebar-mode">归档浏览</span>
-      <div class="win-controls win-only">
+      <div class="win-controls">
         <button class="win-ctl" id="win-min" title="最小化" aria-label="最小化"><svg class="icon"><use href="#i-minus"/></svg></button>
         <button class="win-ctl" id="win-max" title="最大化" aria-label="最大化"><svg class="icon"><use href="#i-square"/></svg></button>
         <button class="win-ctl close" id="win-close" title="关闭" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button>
@@ -65,8 +65,8 @@
       <button data-menu="help">帮助</button>
     </nav>
 
-    <!-- Main toolbar -->
-    <div class="toolbar" role="toolbar" aria-label="主工具栏">
+    <!-- Main toolbar (macOS top bar: drag region, first button clears native traffic lights) -->
+    <div class="toolbar" role="toolbar" aria-label="主工具栏" data-tauri-drag-region>
       <button class="tb-btn" id="btn-add" title="添加文件或新建压缩包">
         <svg class="icon"><use href="#i-plus"/></svg><span>添加</span>
       </button>

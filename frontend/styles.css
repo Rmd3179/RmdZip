@@ -81,23 +81,17 @@ html.win .mac-only { display: none !important; }
 }
 html.win .app { border: 1px solid var(--line-strong); }
 
-/* Title bar ---------------------------------------------------------------- */
+/* Title bar (Windows only — macOS has native overlay traffic lights and no custom band) */
 
 .titlebar {
   display: flex;
   align-items: center;
   flex: none;
-  height: 40px; /* mac title bar; native traffic lights overlay the top-left */
-  padding: 0 16px;
-  background: var(--bg);
-  user-select: none;
-}
-html.win .titlebar {
   height: 34px;
   padding: 0 0 0 12px;
   background: var(--win-title);
+  user-select: none;
 }
-html.win .titlebar-left { padding-right: 28px; } /* keep clear of the caption buttons */
 .titlebar-left {
   display: flex;
   align-items: center;
@@ -105,22 +99,10 @@ html.win .titlebar-left { padding-right: 28px; } /* keep clear of the caption bu
   flex: 1;
   min-width: 0;
   height: 100%;
+  padding-right: 28px; /* keep clear of the caption buttons */
   pointer-events: none;
 }
 .title-app-icon { width: 17px; height: 17px; color: var(--blue); stroke-width: 2; }
-html.win .titlebar-mode { display: none; }
-
-.titlebar-mode {
-  flex: none;
-  margin-left: auto;
-  padding: 4px 2px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.2;
-  color: var(--ink-soft);
-  white-space: nowrap;
-  user-select: none;
-}
 
 .win-controls { display: flex; align-self: stretch; flex: none; }
 .win-ctl {
@@ -181,6 +163,10 @@ html.win .toolbar {
   border-bottom: 0;
   padding: 0 12px;
   gap: 2px;
+}
+
+html.mac .toolbar {
+  padding-left: 84px; /* clear the native red/yellow/green traffic lights (~78px wide) */
 }
 .tb-btn {
   display: inline-flex;
