@@ -219,14 +219,39 @@ html.win .tb-btn .icon { width: 16px; height: 16px; }
 .tb-search-clear:focus-visible, .col-sort:focus-visible {
   outline: none;
 }
-html.kbd .tb-btn:focus-visible, html.kbd .tb-search-clear:focus-visible, html.kbd .col-sort:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+html.kbd .tb-btn:focus-visible, html.kbd .tb-icon-btn:focus-visible, html.kbd .tb-search-clear:focus-visible, html.kbd .col-sort:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 html.kbd .col-sort:focus-visible { outline-offset: -2px; border-radius: 4px; }
 .tb-btn.accent:not(:disabled) { background: var(--blue-soft); color: var(--blue); }
 .tb-btn.accent:not(:disabled):hover { background: #DCEAFF; }
 .tb-btn.accent:not(:disabled):active { background: #D2E3FD; }
 .tb-btn:disabled { color: #A2ABB7; cursor: default; }
 .tb-btn.open { background: rgba(25, 33, 44, 0.08); }
-.tb-spacer { flex: 1; }
+.tb-spacer { flex: 1; min-width: 4px; }
+
+/* Toolbar icon buttons (rename / delete next to 测试) ---------------------- */
+.tb-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+html.win .tb-icon-btn { width: 28px; height: 28px; border-radius: 6px; }
+.tb-icon-btn .icon { width: 17px; height: 17px; }
+html.win .tb-icon-btn .icon { width: 16px; height: 16px; }
+.tb-icon-btn:hover:not(:disabled) { background: rgba(25, 33, 44, 0.06); color: var(--ink); }
+.tb-icon-btn:active:not(:disabled) { background: rgba(25, 33, 44, 0.1); }
+.tb-icon-btn.danger { color: var(--ink-soft); }
+.tb-icon-btn.danger:hover:not(:disabled) { background: rgba(192, 54, 44, 0.1); color: var(--danger); }
+.tb-icon-btn.danger:active:not(:disabled) { background: rgba(192, 54, 44, 0.16); color: var(--danger); }
+.tb-icon-btn:disabled { color: #A2ABB7; cursor: default; }
 
 /* Toolbar search (between 测试 and 更多) ------------------------------------- */
 .tb-search {
@@ -237,9 +262,9 @@ html.kbd .col-sort:focus-visible { outline-offset: -2px; border-radius: 4px; }
   width: 178px;
   min-width: 112px;
   height: 30px;
-  margin: 0 4px 0 2px;
+  margin: 0 0 0 4px;
 }
-html.win .tb-search { flex-basis: 164px; width: 164px; height: 28px; margin: 0 3px 0 2px; }
+html.win .tb-search { flex-basis: 164px; width: 164px; height: 28px; margin: 0 0 0 3px; }
 .tb-search-ic {
   position: absolute;
   left: 8px;

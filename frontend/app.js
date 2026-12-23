@@ -39,6 +39,8 @@
   const btnExtract = $('#btn-extract');
   const btnTest = $('#btn-test');
   const btnMore = $('#btn-more');
+  const btnRename = $('#btn-rename');
+  const btnDelete = $('#btn-delete');
   const searchBox = $('#tb-search');
   const searchInput = $('#search-input');
   const searchClear = $('#search-clear');
@@ -681,6 +683,11 @@
     btnAdd.title = has ? '添加文件到当前归档' : '新建压缩包：选择要压缩的文件';
     btnExtract.disabled = state.busy || !has || state.rows.length === 0;
     btnTest.disabled = state.busy || !has;
+    const selCount = state.selected.size;
+    btnRename.disabled = state.busy || !has || selCount !== 1;
+    btnDelete.disabled = state.busy || !has || selCount === 0;
+    btnRename.title = '重命名（F2）';
+    btnDelete.title = IS_MAC ? '删除（⌫）' : '删除（Del）';
     btnMore.disabled = state.busy;
     const canSearch = has && !state.busy;
     searchInput.disabled = !canSearch;
@@ -1212,7 +1219,6 @@
 
   function moreMenuItems() {
     const has = Boolean(state.archive);
-    const sel = state.selected.size;
     const mod = IS_MAC ? '⌘' : 'Ctrl+';
     return [
       { label: '打开压缩包…', icon: 'folder-open', key: `${mod}O`, action: pickAndOpen },
@@ -1220,8 +1226,6 @@
       ...recentMenuItems(3),
       { sep: true },
       { label: '添加文件到压缩包…', icon: 'plus', disabled: !has || state.busy, action: () => addFilesToArchive() },
-      { label: '重命名', icon: 'pencil', key: 'F2', disabled: sel !== 1 || state.busy, action: renameSelected },
-      { label: '删除', icon: 'trash', key: IS_MAC ? '⌫' : 'Del', danger: true, disabled: sel === 0 || state.busy, action: deleteSelected },
       { sep: true },
       { label: '测试归档', icon: 'shield', disabled: !has || state.busy, action: runTest },
       { label: '在文件夹中显示', icon: 'folder', disabled: !has || state.busy, action: revealArchive },
@@ -3048,6 +3052,8 @@
     });
     btnExtract.addEventListener('click', openExtractDialog);
     btnTest.addEventListener('click', runTest);
+    btnRename.addEventListener('click', () => { if (!btnRename.disabled) renameSelected(); });
+    btnDelete.addEventListener('click', () => { if (!btnDelete.disabled) deleteSelected(); });
     btnMore.addEventListener('click', () => {
       if (!menu.hidden && menu._anchor === btnMore) { closeMenu(); return; }
       if (state.busy) return;
