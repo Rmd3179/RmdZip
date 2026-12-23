@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RmdZip</title>
+  <script>
+    // Pick the platform chrome before first paint (macOS traffic lights vs Windows controls).
+    try {
+      var forced = new URLSearchParams(location.search).get('platform');
+      var isMac = forced ? forced === 'mac' : /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '');
+      document.documentElement.classList.add(isMac ? 'mac' : 'win');
+    } catch (e) { document.documentElement.classList.add('mac'); }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Icon set: Lucide-style outlines (ISC), inlined so icons inherit text colour. -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+    <symbol id="i-file-archive" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 12h4"/><path d="M10 16h4"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/><path d="m7.5 4.27 9 5.15"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-square" viewBox="0 0 24 24"><rect width="15" height="15" x="4.5" y="4.5" rx="1.5"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+    <symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <!-- Title bar (macOS: overlay traffic lights + title; Windows: custom caption + controls) -->
+    <header class="titlebar" id="titlebar" data-tauri-drag-region>
+      <div class="titlebar-left" data-tauri-drag-region>
+        <svg class="icon title-app-icon win-only" aria-hidden="true"><use href="#i-archive"/></svg>
+      </div>
+      <span class="titlebar-mode" id="titlebar-mode">归档浏览</span>
+      <div class="win-controls win-only">
+        <button class="win-ctl" id="win-min" title="最小化" aria-label="最小化"><svg class="icon"><use href="#i-minus"/></svg></button>
+        <button class="win-ctl" id="win-max" title="最大化" aria-label="最大化"><svg class="icon"><use href="#i-square"/></svg></button>
+        <button class="win-ctl close" id="win-close" title="关闭" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+    </header>
+
+    <!-- Windows menu row -->
+    <nav class="menubar win-only" id="menubar" aria-label="应用菜单">
+      <button data-menu="file">文件</button>
+      <button data-menu="edit">编辑</button>
+      <button data-menu="view">查看</button>
+      <button data-menu="tools">工具</button>
+      <button data-menu="help">帮助</button>
+    </nav>
+
+    <!-- Main toolbar -->
+    <div class="toolbar" role="toolbar" aria-label="主工具栏">
+      <button class="tb-btn" id="btn-add" title="添加文件或新建压缩包">
+        <svg class="icon"><use href="#i-plus"/></svg><span>添加</span>
+      </button>
+      <button class="tb-btn accent" id="btn-extract" title="解压所选项目" disabled>
+        <svg class="icon"><use href="#i-download"/></svg><span>解压</span>
+      </button>
+      <button class="tb-btn" id="btn-test" title="测试压缩包完整性" disabled>
+        <svg class="icon"><use href="#i-shield"/></svg><span>测试</span>
+      </button>
+      <div class="tb-search" id="tb-search" role="search">
+        <svg class="icon tb-search-ic" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="search-input" type="search" placeholder="搜索文件" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="在归档中搜索文件" disabled>
+        <button type="button" class="tb-search-clear" id="search-clear" title="清除搜索" aria-label="清除搜索" hidden><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <button class="tb-btn" id="btn-more" title="更多操作" aria-haspopup="menu">
+        <svg class="icon"><use href="#i-ellipsis"/></svg><span>更多</span>
+      </button>
+      <div class="tb-spacer"></div>
+    </div>
+
+    <!-- Path / breadcrumb bar -->
+    <div class="pathbar">
+      <button class="icon-btn" id="btn-back" title="返回上级" aria-label="返回上级" disabled>
+        <svg class="icon"><use href="#i-chevron-left"/></svg>
+      </button>
+      <svg class="icon path-folder" id="path-folder" aria-hidden="true"><use href="#i-folder"/></svg>
+      <nav class="breadcrumb" id="breadcrumb" aria-label="当前位置"></nav>
+      <span class="pathbar-spacer"></span>
+      <span class="badge" id="enc-badge" hidden>
+        <svg class="icon"><use href="#i-lock"/></svg><span id="enc-badge-text">已加密</span>
+      </span>
+    </div>
+
+    <!-- Column header (static in folder view, sortable buttons in search results) -->
+    <div class="col-head" id="col-head" hidden>
+      <span class="c-name">名称</span>
+      <span class="c-type">类型</span>
+      <span class="c-size">大小</span>
+      <span class="c-date">修改日期</span>
+    </div>
+
+    <!-- List / empty state -->
+    <main class="list-area" id="list-area">
+      <div class="entries" id="entry-list" hidden role="listbox" aria-label="归档内容"></div>
+      <div class="empty" id="empty-state">
+        <div class="empty-hero">
+          <div class="empty-icon"><svg class="icon"><use href="#i-archive"/></svg></div>
+          <div class="empty-heading">
+            <div class="empty-title">打开压缩包，或把压缩包拖到这里</div>
+            <div class="empty-hint">支持 7z、ZIP、RAR、TAR、GZIP 等常见格式，可直接浏览并在归档内添加、重命名和删除项目。</div>
+          </div>
+        </div>
+        <div class="empty-actions">
+          <button class="btn primary" id="empty-open">打开压缩包</button>
+          <button class="btn" id="empty-create">新建压缩包</button>
+        </div>
+        <section class="recent" id="recent-box" hidden aria-label="最近打开的文件">
+          <div class="recent-head">
+            <span class="recent-title">最近打开</span>
+            <button type="button" class="link-btn recent-clear" id="recent-clear">清除列表</button>
+          </div>
+          <div class="recent-list" id="recent-list" role="list"></div>
+        </section>
+        <div class="empty-foot">由内置官方 7-Zip 26.06 引擎处理 · 所有操作都在本机完成</div>
+      </div>
+    </main>
+
+    <!-- Status bar -->
+    <footer class="statusbar">
+      <span class="status-left" id="status-left">0 个项目</span>
+      <span class="status-right" id="status-right"></span>
+      <span class="status-app" id="status-app"><span class="status-app-name">RmdZip</span><span class="status-app-version" id="app-version">1.0.0</span></span>
+    </footer>
+
+    <!-- Context / popover menu -->
+    <div class="menu" id="menu" role="menu" hidden></div>
+  </div>
+
+  <!-- ============================ Extract / test / password-gate dialog ============================ -->
+  <div class="overlay" id="ex-overlay" hidden>
+    <div class="modal ex-modal" id="ex-modal" role="dialog" aria-modal="true" aria-labelledby="ex-title">
+      <div class="modal-head">
+        <div class="modal-icon blue" id="ex-icon"><svg class="icon"><use href="#i-lock"/></svg></div>
+        <div class="modal-head-text">
+          <h2 id="ex-title">解压加密归档</h2>
+          <p id="ex-sub"></p>
+        </div>
+        <button class="modal-x win-only" id="ex-x" title="关闭" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+
+      <div class="ex-dest-row" id="ex-dest-row">
+        <div class="field">
+          <label for="ex-dest">解压到</label>
+          <div class="field-action">
+            <input id="ex-dest" type="text" readonly spellcheck="false">
+            <button type="button" class="field-btn" id="ex-browse" title="选择文件夹">
+              <svg class="icon mac-only"><use href="#i-folder"/></svg><span class="win-only">浏览…</span>
+            </button>
+          </div>
+        </div>
+        <div class="field" id="ex-overwrite-col">
+          <label for="ex-overwrite">覆盖选项</label>
+          <div class="select-wrap">
+            <select id="ex-overwrite">
+              <option value="ask">覆盖前询问</option>
+              <option value="overwrite">覆盖所有文件</option>
+              <option value="skip">跳过已存在文件</option>
+            </select>
+            <svg class="icon select-chevron"><use href="#i-chevron-down"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout" id="ex-callout" hidden></div>
+
+      <div class="ex-pw" id="ex-pw">
+        <div class="mode-switch" id="ex-modes" role="tablist" aria-label="密码来源">
+          <button type="button" data-mode="saved" role="tab">使用已保存的密码</button>
+          <button type="button" data-mode="manual" role="tab">手动输入</button>
+        </div>
+
+        <div class="field" id="ex-saved-row">
+          <label for="ex-saved">已保存的密码</label>
+          <div class="select-wrap">
+            <select id="ex-saved"></select>
+            <svg class="icon select-chevron"><use href="#i-chevron-down"/></svg>
+          </div>
+        </div>
+
+        <div class="field" id="ex-manual-row" hidden>
+          <label for="ex-pw-input">密码</label>
+          <input id="ex-pw-input" type="password" placeholder="输入归档密码" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+
+        <p class="hint" id="ex-hint"></p>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn" id="ex-cancel" type="button">取消</button>
+        <button class="btn primary" id="ex-ok" type="button">解压</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================ Success -> save password dialog ============================ -->
+  <div class="overlay" id="success-overlay" hidden>
+    <div class="modal success-modal" id="success-modal" role="dialog" aria-modal="true" aria-labelledby="success-title">
+      <div class="modal-head">
+        <div class="modal-icon green"><svg class="icon"><use href="#i-check"/></svg></div>
+        <div class="modal-head-text">
+          <h2 id="success-title">解压完成</h2>
+          <p id="success-sub"></p>
+        </div>
+      </div>
+      <p class="success-q">要将本次使用的密码保存到此设备吗？</p>
+      <div class="field">
+        <label for="success-name">密码名称</label>
+        <div class="input-with-icon">
+          <input id="success-name" type="text" spellcheck="false" autocomplete="off" maxlength="40" placeholder="例如：工作交付">
+          <svg class="icon input-suffix-icon"><use href="#i-pencil"/></svg>
+        </div>
+      </div>
+      <div class="callout error" id="success-error" hidden></div>
+      <p class="hint" id="success-hint">仅保存在此 Mac 的钥匙串中。</p>
+      <div class="modal-foot">
+        <button class="btn" id="success-skip" type="button">不保存</button>
+        <button class="btn primary" id="success-save" type="button">保存到本机</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================ Create archive dialog ============================ -->
+  <div class="overlay" id="create-overlay" hidden>
+    <div class="modal create-modal" id="create-modal" role="dialog" aria-modal="true" aria-labelledby="create-title">
+      <div class="modal-head">
+        <div class="modal-icon blue"><svg class="icon"><use href="#i-archive"/></svg></div>
+        <div class="modal-head-text">
+          <h2 id="create-title">新建压缩包</h2>
+          <p id="create-sub">选择文件与保存位置，打包为 7z 归档</p>
+        </div>
+        <button class="modal-x win-only" id="create-x" title="关闭" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+
+      <div class="create-body">
+        <div class="field">
+          <div class="field-label-row">
+            <label>要压缩的文件</label>
+            <span class="field-links">
+              <button type="button" class="link-btn" id="create-add-files">添加文件…</button>
+              <button type="button" class="link-btn" id="create-add-folder">添加文件夹…</button>
+            </span>
+          </div>
+          <div class="file-chips" id="create-files"></div>
+        </div>
+
+        <div class="field">
+          <label for="create-dest">保存到</label>
+          <div class="field-action">
+            <input id="create-dest" type="text" placeholder="选择保存位置与文件名…" spellcheck="false" autocomplete="off">
+            <button type="button" class="field-btn" id="create-browse" title="选择保存位置">
+              <svg class="icon mac-only"><use href="#i-folder"/></svg><span class="win-only">浏览…</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>格式</label>
+          <div class="format-switch" id="create-formats" role="tablist" aria-label="归档格式">
+            <button type="button" data-format="7z" class="active">7z</button>
+            <button type="button" data-format="zip">zip</button>
+            <button type="button" data-format="tar">tar</button>
+            <button type="button" data-format="tar.gz">tar.gz</button>
+            <button type="button" data-format="gzip">gzip</button>
+          </div>
+          <p class="hint" id="create-pw-hint">7z 支持 AES-256 加密并加密文件名。</p>
+        </div>
+
+        <div class="field" id="create-pw-field">
+          <label for="create-password">密码（可选）</label>
+          <input id="create-password" type="password" placeholder="留空表示不加密" autocomplete="new-password" spellcheck="false">
+        </div>
+
+        <details class="advanced" id="create-advanced">
+          <summary>高级选项</summary>
+          <div class="adv-grid">
+            <label class="adv-field">压缩级别
+              <span class="select-wrap">
+                <select id="adv-level">
+                  <option value="0">仅存储</option>
+                  <option value="1">最快</option>
+                  <option value="5" selected>标准</option>
+                  <option value="7">最大</option>
+                  <option value="9">极限</option>
+                </select>
+                <svg class="icon select-chevron"><use href="#i-chevron-down"/></svg>
+              </span>
+            </label>
+            <label class="adv-field">字典大小（7z）
+              <span class="select-wrap">
+                <select id="adv-dict">
+                  <option value="auto" selected>自动</option>
+                  <option value="64k">64 KB</option>
+                  <option value="256k">256 KB</option>
+                  <option value="1m">1 MB</option>
+                  <option value="4m">4 MB</option>
+                  <option value="16m">16 MB</option>
+                  <option value="32m">32 MB</option>
+                  <option value="64m">64 MB</option>
+                  <option value="128m">128 MB</option>
+                  <option value="256m">256 MB</option>
+                </select>
+                <svg class="icon select-chevron"><use href="#i-chevron-down"/></svg>
+              </span>
+            </label>
+            <label class="adv-field">线程数
+              <span class="select-wrap">
+                <select id="adv-threads">
+                  <option value="auto" selected>自动</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="4">4</option>
+                  <option value="8">8</option>
+                  <option value="16">16</option>
+                </select>
+                <svg class="icon select-chevron"><use href="#i-chevron-down"/></svg>
+              </span>
+            </label>
+            <label class="adv-field">分卷大小（7z / zip）
+              <span class="select-wrap">
+                <select id="adv-volume">
+                  <option value="off" selected>不分割</option>
+                  <option value="16m">16 MB</option>
+                  <option value="64m">64 MB</option>
+                  <option value="700m">700 MB</option>
+                  <option value="1g">1 GB</option>
+                  <option value="2g">2 GB</option>
+                  <option value="4g">4 GB</option>
+                </select>
+                <svg class="icon select-chevron"><use href="#i-chevron-down"/></svg>
+              </span>
+            </label>
+          </div>
+          <label class="check-row" id="adv-solid-row">
+            <input type="checkbox" id="adv-solid" checked>
+            <span>固实压缩（7z，较小但修改较慢）</span>
+          </label>
+        </details>
+
+        <div class="callout error" id="create-error" hidden></div>
+      </div>
+
+      <div class="modal-foot">
+        <span class="foot-note" id="create-note" hidden><span class="spinner"></span>正在压缩…</span>
+        <button class="btn" id="create-cancel" type="button">取消</button>
+        <button class="btn primary" id="create-ok" type="button">开始压缩</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================ Password manager dialog ============================ -->
+  <div class="overlay" id="vault-overlay" hidden>
+    <div class="modal vault-modal" id="vault-modal" role="dialog" aria-modal="true" aria-labelledby="vault-title">
+      <div class="modal-head">
+        <div class="modal-icon blue"><svg class="icon"><use href="#i-key"/></svg></div>
+        <div class="modal-head-text">
+          <h2 id="vault-title">密码管理</h2>
+          <p id="vault-sub">名称与提示以明文显示；实际密码由系统凭据库保护。</p>
+        </div>
+        <button class="modal-x win-only" id="vault-x" title="关闭" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="callout warning" id="vault-warn" hidden></div>
+      <div class="vault-list" id="vault-list"></div>
+      <div class="vault-empty" id="vault-empty" hidden>
+        <div class="vault-empty-icon"><svg class="icon"><use href="#i-key"/></svg></div>
+        <div class="vault-empty-title">还没有保存的密码</div>
+        <div class="vault-empty-hint">点击下方「添加密码」手动保存密码和提示；手动输入密码并成功解压后，也可以选择把它保存到本机系统凭据库。</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn vault-add-btn" id="vault-add" type="button"><svg class="icon"><use href="#i-plus"/></svg><span>添加密码</span></button>
+        <button class="btn" id="vault-refresh" type="button">重新检查</button>
+        <button class="btn primary" id="vault-close" type="button">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================ Add password dialog ============================ -->
+  <div class="overlay top" id="addpw-overlay" hidden>
+    <div class="modal addpw-modal" id="addpw-modal" role="dialog" aria-modal="true" aria-labelledby="addpw-title">
+      <div class="modal-head">
+        <div class="modal-icon blue"><svg class="icon"><use href="#i-key"/></svg></div>
+        <div class="modal-head-text">
+          <h2 id="addpw-title">添加密码</h2>
+          <p id="addpw-sub">密码保存在系统凭据库；提示只以明文显示在密码管理中。</p>
+        </div>
+        <button class="modal-x win-only" id="addpw-x" title="关闭" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="field">
+        <label for="addpw-name">密码名称</label>
+        <input id="addpw-name" type="text" spellcheck="false" autocomplete="off" maxlength="40" placeholder="例如：工作交付">
+      </div>
+      <div class="field">
+        <label for="addpw-secret">密码</label>
+        <input id="addpw-secret" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="输入要保存的密码">
+      </div>
+      <div class="field">
+        <label for="addpw-hint">提示（可选）</label>
+        <input id="addpw-hint" type="text" spellcheck="false" autocomplete="off" maxlength="80" placeholder="例如：项目代号 + 年份">
+      </div>
+      <p class="hint addpw-note">提示会明文显示在密码管理中，帮助回忆密码；请不要填写密码本身。</p>
+      <div class="callout error" id="addpw-error" hidden></div>
+      <div class="modal-foot">
+        <button class="btn" id="addpw-cancel" type="button">取消</button>
+        <button class="btn primary" id="addpw-ok" type="button">添加密码</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================ Generic prompt dialog ============================ -->
+  <div class="overlay top" id="prompt-overlay" hidden>
+    <div class="modal prompt-modal" id="prompt-modal" role="dialog" aria-modal="true" aria-labelledby="prompt-title">
+      <div class="modal-head plain">
+        <div class="modal-head-text">
+          <h2 id="prompt-title">重命名</h2>
+          <p id="prompt-sub"></p>
+        </div>
+        <button class="modal-x win-only" id="prompt-x" title="关闭" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="field">
+        <label for="prompt-input" id="prompt-label">新名称</label>
+        <input id="prompt-input" type="text" spellcheck="false" autocomplete="off" maxlength="255">
+      </div>
+      <div class="callout error" id="prompt-error" hidden></div>
+      <div class="modal-foot">
+        <button class="btn" id="prompt-cancel" type="button">取消</button>
+        <button class="btn primary" id="prompt-ok" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================ Generic confirm dialog ============================ -->
+  <div class="overlay top" id="confirm-overlay" hidden>
+    <div class="modal confirm-modal" id="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal-head plain">
+        <div class="modal-icon red" id="confirm-icon" hidden><svg class="icon"><use href="#i-alert"/></svg></div>
+        <div class="modal-head-text">
+          <h2 id="confirm-title">确认</h2>
+          <p id="confirm-msg"></p>
+        </div>
+      </div>
+      <div class="callout error" id="confirm-detail" hidden></div>
+      <div class="modal-foot" id="confirm-actions"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+
+# Rust / Tauri build output
+/src-tauri/target/
+/src-tauri/gen/
+
+# 7-Zip engine binaries staged by build.rs (sources: resources/7zz, resources/7z.exe)
+/src-tauri/resources/engine
+/src-tauri/resources/engine.exe
+
+# Compiled helper binary (source: src-tauri/make-icon.swift)
+/src-tauri/make-icon
+
+# Local design scratch / Figma export helper
+/design/
+
+# Editors & tooling
+.vscode/
+.idea/
+*.swp
+node_modules/
