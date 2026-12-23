@@ -87,7 +87,7 @@ html.win .app { border: 1px solid var(--line-strong); }
   display: flex;
   align-items: center;
   flex: none;
-  height: 28px; /* native traffic-light band; keeps the toolbar close to the top */
+  height: 40px; /* mac title bar; native traffic lights overlay the top-left */
   padding: 0 16px;
   background: var(--bg);
   user-select: none;
@@ -106,6 +106,16 @@ html.win .titlebar-left { padding-right: 28px; } /* keep clear of the caption bu
   min-width: 0;
   height: 100%;
   pointer-events: none;
+}
+.titlebar-app {
+  flex: none;
+  margin-left: 68px; /* keep clear of the native traffic-light buttons (~72px wide) */
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  color: var(--ink);
+  white-space: nowrap;
+  user-select: none;
 }
 .title-app-icon { width: 17px; height: 17px; color: var(--blue); stroke-width: 2; }
 html.win .titlebar-mode { display: none; }
@@ -795,8 +805,8 @@ html.win .modal-foot .btn { height: 32px; }
   background: rgba(18, 28, 45, 0.14);
   animation: fadeIn 0.12s ease-out;
 }
-/* macOS dialogs centre within the content area below the 28px title bar. */
-html.mac .overlay { top: 28px; }
+/* macOS dialogs centre within the content area below the title bar. */
+html.mac .overlay { top: 40px; }
 .overlay.top { z-index: 90; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop { from { opacity: 0; transform: translateY(5px) scale(0.992); } to { opacity: 1; transform: none; } }
