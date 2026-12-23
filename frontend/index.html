@@ -46,7 +46,6 @@
     <!-- Title bar (macOS: overlay traffic lights + title; Windows: custom caption + controls) -->
     <header class="titlebar" id="titlebar" data-tauri-drag-region>
       <div class="titlebar-left" data-tauri-drag-region>
-        <span class="titlebar-app mac-only" id="titlebar-app">RmdZip</span>
         <svg class="icon title-app-icon win-only" aria-hidden="true"><use href="#i-archive"/></svg>
       </div>
       <span class="titlebar-mode" id="titlebar-mode">归档浏览</span>
@@ -77,11 +76,11 @@
       <button class="tb-btn" id="btn-test" title="测试压缩包完整性" disabled>
         <svg class="icon"><use href="#i-shield"/></svg><span>测试</span>
       </button>
-      <button class="tb-icon-btn" id="btn-rename" title="重命名（F2）" aria-label="重命名" disabled>
-        <svg class="icon"><use href="#i-pencil"/></svg>
+      <button class="tb-btn" id="btn-rename" title="重命名（F2）" disabled>
+        <svg class="icon"><use href="#i-pencil"/></svg><span>重命名</span>
       </button>
-      <button class="tb-icon-btn danger" id="btn-delete" title="删除（Del）" aria-label="删除" disabled>
-        <svg class="icon"><use href="#i-trash"/></svg>
+      <button class="tb-btn danger" id="btn-delete" title="删除（Del）" disabled>
+        <svg class="icon"><use href="#i-trash"/></svg><span>删除</span>
       </button>
       <button class="tb-btn" id="btn-more" title="更多操作" aria-haspopup="menu">
         <svg class="icon"><use href="#i-ellipsis"/></svg><span>更多</span>

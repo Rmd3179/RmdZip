@@ -107,16 +107,6 @@ html.win .titlebar-left { padding-right: 28px; } /* keep clear of the caption bu
   height: 100%;
   pointer-events: none;
 }
-.titlebar-app {
-  flex: none;
-  margin-left: 68px; /* keep clear of the native traffic-light buttons (~72px wide) */
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.1px;
-  color: var(--ink);
-  white-space: nowrap;
-  user-select: none;
-}
 .title-app-icon { width: 17px; height: 17px; color: var(--blue); stroke-width: 2; }
 html.win .titlebar-mode { display: none; }
 
@@ -214,12 +204,12 @@ html.win .tb-btn .icon { width: 16px; height: 16px; }
 .tb-btn:active:not(:disabled) { background: rgba(25, 33, 44, 0.1); }
 .tb-btn:focus-visible, .btn:focus-visible, .mode-switch button:focus-visible, .format-switch button:focus-visible,
 .link-btn:focus-visible, .menu-item:focus-visible, .row-btn:focus-visible, .icon-btn:focus-visible,
-.modal-x:focus-visible, .chip button:focus-visible, .vault-icon-btn:focus-visible, .tb-icon-btn:focus-visible,
+.modal-x:focus-visible, .chip button:focus-visible, .vault-icon-btn:focus-visible,
 .recent-open:focus-visible, .recent-remove:focus-visible, .recent-clear:focus-visible,
 .tb-search-clear:focus-visible, .col-sort:focus-visible {
   outline: none;
 }
-html.kbd .tb-btn:focus-visible, html.kbd .tb-icon-btn:focus-visible, html.kbd .tb-search-clear:focus-visible, html.kbd .col-sort:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+html.kbd .tb-btn:focus-visible, html.kbd .tb-search-clear:focus-visible, html.kbd .col-sort:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 html.kbd .col-sort:focus-visible { outline-offset: -2px; border-radius: 4px; }
 .tb-btn.accent:not(:disabled) { background: var(--blue-soft); color: var(--blue); }
 .tb-btn.accent:not(:disabled):hover { background: #DCEAFF; }
@@ -228,30 +218,10 @@ html.kbd .col-sort:focus-visible { outline-offset: -2px; border-radius: 4px; }
 .tb-btn.open { background: rgba(25, 33, 44, 0.08); }
 .tb-spacer { flex: 1; min-width: 4px; }
 
-/* Toolbar icon buttons (rename / delete next to 测试) ---------------------- */
-.tb-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--ink-soft);
-  cursor: pointer;
-}
-html.win .tb-icon-btn { width: 28px; height: 28px; border-radius: 6px; }
-.tb-icon-btn .icon { width: 17px; height: 17px; }
-html.win .tb-icon-btn .icon { width: 16px; height: 16px; }
-.tb-icon-btn:hover:not(:disabled) { background: rgba(25, 33, 44, 0.06); color: var(--ink); }
-.tb-icon-btn:active:not(:disabled) { background: rgba(25, 33, 44, 0.1); }
-.tb-icon-btn.danger { color: var(--ink-soft); }
-.tb-icon-btn.danger:hover:not(:disabled) { background: rgba(192, 54, 44, 0.1); color: var(--danger); }
-.tb-icon-btn.danger:active:not(:disabled) { background: rgba(192, 54, 44, 0.16); color: var(--danger); }
-.tb-icon-btn:disabled { color: #A2ABB7; cursor: default; }
+/* Toolbar danger button (delete next to 测试) ------------------------------- */
+.tb-btn.danger:not(:disabled) { color: var(--ink); }
+.tb-btn.danger:hover:not(:disabled) { background: rgba(192, 54, 44, 0.1); color: var(--danger); }
+.tb-btn.danger:active:not(:disabled) { background: rgba(192, 54, 44, 0.16); color: var(--danger); }
 
 /* Toolbar search (between 测试 and 更多) ------------------------------------- */
 .tb-search {
@@ -783,7 +753,7 @@ html.win .tb-search input[type="search"] { height: 28px; font-size: 12.5px; bord
 .btn:hover:not(:disabled) { background: #F5F7FA; }
 html.kbd .btn:focus-visible, html.kbd .mode-switch button:focus-visible, html.kbd .format-switch button:focus-visible,
 html.kbd .link-btn:focus-visible, html.kbd .menu-item:focus-visible, html.kbd .row-btn:focus-visible,
-html.kbd .icon-btn:focus-visible, html.kbd .tb-icon-btn:focus-visible, html.kbd .modal-x:focus-visible,
+html.kbd .icon-btn:focus-visible, html.kbd .modal-x:focus-visible,
 html.kbd .chip button:focus-visible, html.kbd .vault-icon-btn:focus-visible,
 html.kbd .recent-open:focus-visible, html.kbd .recent-remove:focus-visible, html.kbd .recent-clear:focus-visible {
   outline: 2px solid var(--blue);
