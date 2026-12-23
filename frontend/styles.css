@@ -166,7 +166,7 @@ html.win .toolbar {
 }
 
 html.mac .toolbar {
-  padding-left: 84px; /* clear the native red/yellow/green traffic lights (~78px wide) */
+  padding: 0 16px; /* flush left/right: traffic lights float above the band (y<=24), buttons clear them */
   margin-top: 20px; /* 整条顶部栏往下移动 20px */
 }
 .tb-btn {
