@@ -20,3 +20,6 @@
 .idea/
 *.swp
 node_modules/
+
+# Staged release bundle (build output, embedded in DMG)
+/RmdZip.app/
