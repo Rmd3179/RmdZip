@@ -3,6 +3,7 @@ name = "sevenzip-gui"
 version = "1.0.0"
 description = "RmdZip — a 7-Zip front-end with an Apple HIG / Liquid Glass interface"
 authors = ["EDI0IR5"]
+license = "MIT"
 edition = "2021"
 rust-version = "1.88"
 

@@ -99,7 +99,12 @@ cd src-tauri && cargo test --release
 
 `src-tauri/resources/` 中的 7-Zip 二进制文件来自 [7-Zip 官方发布](https://www.7-zip.org/)，版本 26.06，遵循其各自的开源许可（GNU LGPL 2.1+、BSD 3-Clause，以及 unRAR 代码限制条款）。详情请参阅 7-Zip 官方文档。
 
+## 许可证
+
+本项目基于 [MIT 许可证](LICENSE) 开源，Copyright (c) 2026 Rmd3179。
+
+第三方组件（见「第三方组件」一节）遵循其各自的开源许可。
+
 ## 说明
 
 - 当前版本：`1.0.0`。
-- 本仓库暂未添加开源许可证文件；如无特别说明，默认保留所有权利。
