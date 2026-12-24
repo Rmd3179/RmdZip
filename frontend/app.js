@@ -20,6 +20,7 @@
 
   const IS_MAC = document.documentElement.classList.contains('mac');
   const APP_VERSION = '1.0.0';
+  const GITHUB_URL = 'https://github.com/Rmd3179/RmdZip';
 
   // Show keyboard focus rings only after keyboard interaction, so dialogs that
   // programmatically focus their primary button after a click stay calm (Figma).
@@ -156,6 +157,11 @@
   const confirmMsg = $('#confirm-msg');
   const confirmDetail = $('#confirm-detail');
   const confirmActions = $('#confirm-actions');
+
+  const aboutOverlay = $('#about-overlay');
+  const aboutOk = $('#about-ok');
+  const aboutGithub = $('#about-github');
+  const aboutVersion = $('#about-version');
 
   // ---------------------------------------------------------------- constants
   const EXT = { '7z': '.7z', zip: '.zip', tar: '.tar', 'tar.gz': '.tar.gz', gzip: '.gz' };
@@ -355,7 +361,8 @@
 
   function anyOverlayOpen() {
     return !exOverlay.hidden || !successOverlay.hidden || !createOverlay.hidden
-      || !vaultOverlay.hidden || !addPwOverlay.hidden || !promptOverlay.hidden || !confirmOverlay.hidden;
+      || !vaultOverlay.hidden || !addPwOverlay.hidden || !promptOverlay.hidden || !confirmOverlay.hidden
+      || !aboutOverlay.hidden;
   }
 
   function setBusy(value, label = '') {
@@ -2836,14 +2843,18 @@
 
   // ---------------------------------------------------------------- about / shortcuts
   function showAbout() {
-    notifyDialog({
-      title: 'RmdZip',
-      okLabel: '好',
-      message: `版本 ${APP_VERSION} · 内置 7-Zip 26.06 官方引擎\n\n`
-        + '支持读取与解压 7z、ZIP、RAR、TAR、GZIP、BZIP2、XZ 等格式；\n'
-        + '支持创建 7z、ZIP、TAR、TAR.GZ、GZIP，并在归档内添加、重命名与删除项目。\n\n'
-        + `密码管理中只显示名称和提示，实际密码由${vaultStoreName()}保护。`,
-    });
+    aboutVersion.textContent = `版本 ${APP_VERSION} · MIT 许可证`;
+    aboutOverlay.hidden = false;
+    setTimeout(() => { if (!aboutOverlay.hidden) aboutOk.focus(); }, 30);
+  }
+
+  function closeAbout() {
+    aboutOverlay.hidden = true;
+  }
+
+  function openExternalUrl(url) {
+    invoke('open_external_url', { url })
+      .catch((e) => toast(parseErr(e).message || '无法打开链接', true));
   }
 
   function showShortcuts() {
@@ -2905,6 +2916,13 @@
         if (!st) return;
         const primary = confirmState ? (confirmActions.querySelector('button.primary') || confirmActions.querySelector('button.danger') || (st.buttons.length === 1 ? confirmActions.querySelector('button') : null)) : null;
         if (primary) { e.preventDefault(); primary.click(); }
+      }
+      return;
+    }
+    if (!aboutOverlay.hidden) {
+      if (e.key === 'Escape' || (e.key === 'Enter' && !e.isComposing)) {
+        e.preventDefault();
+        closeAbout();
       }
       return;
     }
@@ -3349,6 +3367,13 @@
     });
     confirmOverlay.addEventListener('mousedown', (e) => {
       if (e.target === confirmOverlay && confirmState) closeConfirm(confirmState.cancelValue);
+    });
+
+    // about wiring
+    aboutOk.addEventListener('click', closeAbout);
+    aboutGithub.addEventListener('click', () => openExternalUrl(GITHUB_URL));
+    aboutOverlay.addEventListener('mousedown', (e) => {
+      if (e.target === aboutOverlay) closeAbout();
     });
 
     document.addEventListener('keydown', onGlobalKeydown);

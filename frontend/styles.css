@@ -192,9 +192,10 @@ html.win .tb-btn .icon { width: 16px; height: 16px; }
 .link-btn:focus-visible, .menu-item:focus-visible, .row-btn:focus-visible, .icon-btn:focus-visible,
 .modal-x:focus-visible, .chip button:focus-visible, .vault-icon-btn:focus-visible,
 .recent-open:focus-visible, .recent-remove:focus-visible, .recent-clear:focus-visible,
-.tb-search-clear:focus-visible, .col-sort:focus-visible {
+.tb-search-clear:focus-visible, .col-sort:focus-visible, .about-link:focus-visible {
   outline: none;
 }
+html.kbd .about-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 html.kbd .tb-btn:focus-visible, html.kbd .tb-search-clear:focus-visible, html.kbd .col-sort:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 html.kbd .col-sort:focus-visible { outline-offset: -2px; border-radius: 4px; }
 .tb-btn.accent:not(:disabled) { background: var(--blue-soft); color: var(--blue); }
@@ -1256,6 +1257,24 @@ details.advanced[open] summary::before { transform: rotate(90deg); }
 .confirm-modal .callout { margin: 12px 0 0; max-height: 140px; overflow-y: auto; }
 .confirm-modal .callout ul { margin: 4px 0 0; padding-left: 18px; }
 .confirm-modal .modal-foot { margin-top: 16px; }
+
+/* About dialog --------------------------------------------------------------- */
+
+.about-modal { width: 420px; padding: 16px 18px 14px; }
+.about-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.about-icon { width: 44px; height: 44px; border-radius: 10px; flex: none; box-shadow: 0 1px 3px rgba(19, 30, 48, 0.16); }
+.about-head-text { min-width: 0; }
+.about-head-text h2 { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 700; letter-spacing: 0.1px; color: var(--ink); }
+.about-head-text p { margin: 3px 0 0; font-size: 12px; line-height: 1.4; color: var(--ink-soft); }
+.about-shot-frame { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg); box-shadow: 0 6px 18px rgba(19, 30, 48, 0.12); }
+.about-shot { display: block; width: 100%; height: auto; aspect-ratio: 760 / 500; object-fit: cover; pointer-events: none; user-select: none; }
+.about-desc { margin: 9px 0 0; font-size: 12px; line-height: 1.55; color: var(--ink-soft); }
+.about-foot { margin-top: 10px; padding-top: 0; border-top: 0; justify-content: space-between; gap: 10px; }
+.about-link { display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 28px; padding: 0 8px; margin-left: -8px; border: 0; border-radius: 7px; background: transparent; color: var(--ink-soft); font-size: 12px; font-weight: 550; cursor: pointer; }
+.about-link:hover { background: var(--bg); color: var(--ink); }
+.about-link .icon { width: 15px; height: 15px; flex: none; }
+.about-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.about-foot .btn { flex: none; margin-left: auto; }
 
 /* Spinner + toast ------------------------------------------------------------ */
 

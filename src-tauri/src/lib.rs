@@ -1262,6 +1262,39 @@ fn reveal_in_folder(_app: tauri::AppHandle, path: String) -> Result<(), String> 
     }
 }
 
+/// Project repository linked from the About dialog; the only URL the frontend
+/// is allowed to open in the system browser.
+const PROJECT_URL: &str = "https://github.com/Rmd3179/RmdZip";
+
+#[tauri::command]
+fn open_external_url(url: String) -> Result<(), String> {
+    let url = url.trim();
+    if url != PROJECT_URL {
+        return Err("不支持的链接".to_string());
+    }
+    #[cfg(target_os = "macos")]
+    {
+        Command::new("open")
+            .arg(url)
+            .spawn()
+            .map_err(|e| format!("无法打开链接: {e}"))?;
+        Ok(())
+    }
+    #[cfg(target_os = "windows")]
+    {
+        Command::new("cmd")
+            .args(["/C", "start", "", url])
+            .spawn()
+            .map_err(|e| format!("无法打开链接: {e}"))?;
+        Ok(())
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    {
+        let _ = url;
+        Err("当前平台暂不支持打开链接".to_string())
+    }
+}
+
 /// Smoke helper used by the headless self-test: returns false when no task ran.
 #[allow(dead_code)]
 fn _unused_read(_r: &mut dyn Read) {}
@@ -1487,6 +1520,7 @@ pub fn run() {
             pick_file,
             save_file_dialog,
             reveal_in_folder,
+            open_external_url,
             window_action
         ])
         .run(tauri::generate_context!())
