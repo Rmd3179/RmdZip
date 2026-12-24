@@ -92,15 +92,15 @@ cd src-tauri && cargo test --release
 
 应用首次保存密码或打开归档时才会创建以下数据（配置目录由应用标识符决定）：
 
-- macOS：`~/Library/Application Support/com.edi0ir5.sevenzip/`
-- Windows：`%APPDATA%\\com.edi0ir5.sevenzip\\`
+- macOS：`~/Library/Application Support/com.rmdzip.app/`
+- Windows：`%APPDATA%\\com.rmdzip.app\\`
 
 | 文件 | 内容 |
 | --- | --- |
-| `sevenzip-passwords.json` | 密码记录的名称与提示索引（`id`、`name`、`hint`），不包含密码 |
+| `rmdzip-passwords.json` | 密码记录的名称与提示索引（`id`、`name`、`hint`），不包含密码 |
 | `recent-files.json` | 最近打开的归档路径与时间 |
 
-密码密文保存在系统凭据库中，服务名为 `SevenZipGUI`，以记录 `id` 作为账户名。
+密码密文保存在系统凭据库中，服务名为 `RmdZip`，以记录 `id` 作为账户名。
 
 ## 第三方组件
 

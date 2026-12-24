@@ -1,4 +1,4 @@
-/* SevenZip GUI — 归档浏览 frontend.
+/* RmdZip — 归档浏览 frontend.
    Talks to the Rust backend through Tauri commands. The UI follows the Figma
    "7-Zip 文件管理器" frames (macOS + Windows) and the finalized password rules:
    - only a user-chosen password is ever passed to the engine (never auto-try

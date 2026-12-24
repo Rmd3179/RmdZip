@@ -1,3 +1,4 @@
+# RmdZip — builds the Windows installers (NSIS + MSI) on windows-latest and attaches them to the v1.0.0 release.
 name: Windows Release
 
 on:

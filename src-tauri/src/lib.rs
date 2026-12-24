@@ -1,4 +1,4 @@
-// SevenZip GUI backend — 7-Zip engine wrapper + password vault.
+// RmdZip backend — 7-Zip engine wrapper + password vault.
 // The engine is a bundled official 7-Zip binary (7zz / 7z.exe), invoked per command.
 // Passwords live in the OS credential store (keyring); an index file lists the
 // user-given record names only — the index never contains a password.
@@ -14,9 +14,9 @@ use serde::{Deserialize, Serialize};
 use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
 
-const KEYRING_SERVICE: &str = "SevenZipGUI";
-const INDEX_FILE: &str = "sevenzip-passwords.json";
-const PROBE_ACCOUNT: &str = "__sevenzip_vault_probe__";
+const KEYRING_SERVICE: &str = "RmdZip";
+const INDEX_FILE: &str = "rmdzip-passwords.json";
+const PROBE_ACCOUNT: &str = "__rmdzip_vault_probe__";
 
 /// A running task handle (extract/create/list), cancellable.
 /// Only the pid is kept here, so `kill` can terminate the engine process
@@ -514,7 +514,7 @@ fn extract_impl(
             .unwrap_or_default();
         if stem.ends_with(".tar") {
             let work = std::env::temp_dir().join(format!(
-                "sevenzip-gui-tar-{}-{}",
+                "rmdzip-tar-{}-{}",
                 std::process::id(),
                 SystemTime::now()
                     .duration_since(UNIX_EPOCH)
@@ -697,7 +697,7 @@ fn create_impl(
             .unwrap_or_default();
         if stem.ends_with(".tar") {
             let work = std::env::temp_dir().join(format!(
-                "sevenzip-gui-tar-{}-{}",
+                "rmdzip-tar-{}-{}",
                 std::process::id(),
                 SystemTime::now()
                     .duration_since(UNIX_EPOCH)
@@ -1555,7 +1555,7 @@ mod tests {
     }
 
     fn scratch(name: &str) -> PathBuf {
-        let p = std::env::temp_dir().join(format!("sevenzip-test-{}-{}", name, std::process::id()));
+        let p = std::env::temp_dir().join(format!("rmdzip-test-{}-{}", name, std::process::id()));
         let _ = std::fs::remove_dir_all(&p);
         std::fs::create_dir_all(&p).unwrap();
         p
@@ -1662,7 +1662,7 @@ mod tests {
         let eng = engine();
         let root = scratch("plain");
         let src = root.join("src");
-        write(&src.join("a.txt"), "hello sevenzip");
+        write(&src.join("a.txt"), "hello rmdzip");
         write(&src.join("sub").join("b.txt"), "second file");
 
         let zip = root.join("bundle.zip");
@@ -1701,7 +1701,7 @@ mod tests {
             Some("ask".to_string()),
         )
         .expect("zip extract");
-        assert_eq!(std::fs::read_to_string(out.join("a.txt")).unwrap(), "hello sevenzip");
+        assert_eq!(std::fs::read_to_string(out.join("a.txt")).unwrap(), "hello rmdzip");
         assert_eq!(std::fs::read_to_string(out.join("sub").join("b.txt")).unwrap(), "second file");
     }
 
