@@ -4,6 +4,13 @@ RmdZip 是一个跨平台（macOS / Windows）的 7-Zip 图形界面客户端，
 
 > RmdZip is a cross-platform 7-Zip front-end with an Apple HIG / Liquid Glass interface, built with Tauri.
 
+## 下载
+
+在 [Releases](https://github.com/Rmd3179/RmdZip/releases/latest) 页面下载安装包：
+
+- **macOS（Apple Silicon）**：`RmdZip_1.0.0_aarch64.dmg`
+- **Windows（x64）**：`RmdZip_1.0.0_x64-setup.exe`（NSIS 安装包）或 `RmdZip_1.0.0_x64_en-US.msi`
+
 ## 功能特性
 
 - **归档管理**：打开并浏览 7z、zip、rar、tar、gz 等常见归档；解压、测试完整性、新建归档、向归档添加文件、在归档内重命名 / 删除条目。
@@ -78,8 +85,8 @@ cd src-tauri && cargo test --release
 
 ## 平台状态
 
-- **macOS（Apple Silicon）**：已构建并验证，可生成 `RmdZip.app` 与 `RmdZip_1.0.0_aarch64.dmg`。
-- **Windows**：窗口布局、菜单与配置文件已包含在仓库中，但当前尚未在本机生成并验证 Windows 安装包。
+- **macOS（Apple Silicon）**：已在本机构建并验证，可生成 `RmdZip.app` 与 `RmdZip_1.0.0_aarch64.dmg`。
+- **Windows（x64）**：由 GitHub Actions（`.github/workflows/windows-release.yml`，`windows-latest`）自动构建，生成 `RmdZip_1.0.0_x64-setup.exe`（NSIS）与 `RmdZip_1.0.0_x64_en-US.msi`，已随 `v1.0.0` Release 一同发布；尚未在 Windows 实机上进行界面与功能验证。
 
 ## 本地数据
 
