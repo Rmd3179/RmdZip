@@ -40,8 +40,11 @@ impl Task {
         if let Some(pid) = *guard {
             #[cfg(target_os = "windows")]
             {
+                use std::os::windows::process::CommandExt;
+                const CREATE_NO_WINDOW: u32 = 0x0800_0000;
                 let _ = Command::new("taskkill")
                     .args(["/PID", &pid.to_string(), "/T", "/F"])
+                    .creation_flags(CREATE_NO_WINDOW)
                     .spawn();
             }
             #[cfg(not(target_os = "windows"))]
@@ -202,6 +205,14 @@ fn engine_path(app: &tauri::AppHandle) -> PathBuf {
 fn engine_cmd(engine: &Path) -> Command {
     let mut cmd = Command::new(engine);
     cmd.arg("-y"); // never prompt interactively
+    // On Windows the 7-Zip engine is a console program; run it without a
+    // console window so GUI actions never flash a black terminal.
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
     cmd
 }
 
