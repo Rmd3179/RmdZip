@@ -226,6 +226,12 @@ html.kbd .col-sort:focus-visible { outline-offset: -2px; border-radius: 4px; }
 .tb-btn.open { background: rgba(25, 33, 44, 0.08); }
 .tb-spacer { flex: 1; min-width: 4px; }
 
+/* Split extract button (main action + Bandizip-style extract menu). */
+.tb-split { display: inline-flex; align-items: center; gap: 1px; flex: none; }
+.tb-split .tb-btn:first-child { padding-right: 8px; border-radius: 8px 4px 4px 8px; }
+.tb-split .tb-caret { padding: 0 4px; border-radius: 4px 8px 8px 4px; }
+.tb-split .tb-caret .icon { width: 13px; height: 13px; stroke-width: 2.2; }
+
 /* Toolbar danger button (delete next to 测试) ------------------------------- */
 .tb-btn.danger:not(:disabled) { color: var(--ink); }
 .tb-btn.danger:hover:not(:disabled) { background: rgba(192, 54, 44, 0.1); color: var(--danger); }
@@ -238,7 +244,7 @@ html.kbd .col-sort:focus-visible { outline-offset: -2px; border-radius: 4px; }
   align-items: center;
   flex: 0 1 178px;
   width: 178px;
-  min-width: 112px;
+  min-width: 104px;
   height: 30px;
   margin: 0 0 0 4px;
 }
@@ -598,6 +604,13 @@ html.kbd .tree-item:focus-visible, html.kbd .tree-toggle:focus-visible { outline
   .col-head .c-type, .entry .e-type { display: none; }
   .col-head.is-search .col-sort.c-date, .entries.searching .entry .e-date { display: none; }
   .col-head .col-sort.c-loc, .entries.searching .entry .e-loc { flex-basis: 96px; }
+  /* Keep all toolbar buttons and the search box on one row at minimum width. */
+  .toolbar, html.win .toolbar { padding-left: 8px; padding-right: 8px; gap: 2px; }
+  html.mac .toolbar { padding: 24px 10px 0; }
+  .tb-btn, html.win .tb-btn { padding: 0 6px; gap: 3px; }
+  .tb-split .tb-btn:first-child, html.win .tb-split .tb-btn:first-child { padding: 0 5px 0 6px; }
+  .tb-split .tb-caret, html.win .tb-split .tb-caret { padding: 0 3px; }
+  .tb-search, html.win .tb-search { flex-basis: 100px; width: 100px; min-width: 80px; margin-left: 2px; }
 }
 
 /* Empty state --------------------------------------------------------------- */
@@ -898,12 +911,10 @@ html.win .modal-foot .btn { height: 32px; }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: 16px;
   background: rgba(18, 28, 45, 0.14);
   animation: fadeIn 0.12s ease-out;
 }
-/* macOS dialogs centre within the content area below the title bar. */
-html.mac .overlay { top: 40px; }
 .overlay.top { z-index: 90; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop { from { opacity: 0; transform: translateY(5px) scale(0.992); } to { opacity: 1; transform: none; } }
@@ -911,13 +922,13 @@ html.mac .overlay { top: 40px; }
 .modal {
   width: 431px;
   max-width: 100%;
-  max-height: calc(100vh - 20px);
+  max-height: 100%;
   overflow-y: auto;
   padding: 18px 20px 18px;
   background: #FFFFFF;
   border: 1px solid var(--line);
   border-radius: 14px;
-  box-shadow: 0 26px 64px rgba(19, 30, 48, 0.24), 0 3px 10px rgba(19, 30, 48, 0.08);
+  box-shadow: 0 6px 16px rgba(19, 30, 48, 0.16), 0 1px 4px rgba(19, 30, 48, 0.08);
   user-select: none;
   animation: pop 0.14s ease-out;
 }
@@ -1103,6 +1114,8 @@ html.win .field-btn:hover { color: var(--blue-hover); }
 }
 .ex-dest-row.single { grid-template-columns: 1fr; }
 .ex-dest-row .field { margin-bottom: 0; }
+.ex-open-row { margin: -2px 0 12px; }
+.ex-open-row[hidden] { display: none; }
 
 .ex-pw { display: flex; flex-direction: column; align-items: stretch; }
 .mode-switch {

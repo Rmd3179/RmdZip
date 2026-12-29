@@ -7,6 +7,7 @@
 ;   --extract-here <file>    extract into the archive's own folder
 ;   --extract-to <file>      extract into a sibling folder named after the archive
 ;   --extract-ask <file>     open the extract dialog
+;   --extract-open <file>    extract into the sibling folder and open it
 ;   --test <file>            open and test the archive
 ;   --compress zip|7z <item> create <item>.zip / <item>.7z next to the item
 ;   --add-to <item>          open the create-archive dialog with the item added
@@ -32,6 +33,7 @@
   !insertmacro RMDZIP_VERB "SystemFileAssociations\${EXT}\shell\RmdZip\shell\02extracthere" "解压到当前文件夹" "--extract-here"
   !insertmacro RMDZIP_VERB "SystemFileAssociations\${EXT}\shell\RmdZip\shell\03extractto" "解压到单独文件夹" "--extract-to"
   !insertmacro RMDZIP_VERB "SystemFileAssociations\${EXT}\shell\RmdZip\shell\04extractask" "解压到…" "--extract-ask"
+  !insertmacro RMDZIP_VERB "SystemFileAssociations\${EXT}\shell\RmdZip\shell\04zextractopen" "解压并打开" "--extract-open"
   !insertmacro RMDZIP_VERB "SystemFileAssociations\${EXT}\shell\RmdZip\shell\05test" "测试压缩包" "--test"
 !macroend
 

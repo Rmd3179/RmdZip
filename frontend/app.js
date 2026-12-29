@@ -19,7 +19,7 @@
   const $ = (sel) => document.querySelector(sel);
 
   const IS_MAC = document.documentElement.classList.contains('mac');
-  const APP_VERSION = '1.0.1';
+  const APP_VERSION = '1.0.2';
   const GITHUB_URL = 'https://github.com/Rmd3179/RmdZip';
 
   // Show keyboard focus rings only after keyboard interaction, so dialogs that
@@ -36,8 +36,11 @@
   const btnWinClose = $('#win-close');
   const menubar = $('#menubar');
 
+  const btnOpen = $('#btn-open');
+  const btnNew = $('#btn-new');
   const btnAdd = $('#btn-add');
   const btnExtract = $('#btn-extract');
+  const btnExtractMenu = $('#btn-extract-menu');
   const btnTest = $('#btn-test');
   const btnMore = $('#btn-more');
   const btnRename = $('#btn-rename');
@@ -80,6 +83,8 @@
   const exBrowse = $('#ex-browse');
   const exOverwriteCol = $('#ex-overwrite-col');
   const exOverwrite = $('#ex-overwrite');
+  const exOpenRow = $('#ex-open-row');
+  const exOpenAfter = $('#ex-open-after');
   const exCallout = $('#ex-callout');
   const exPw = $('#ex-pw');
   const exModes = $('#ex-modes');
@@ -691,9 +696,14 @@
   // ---------------------------------------------------------------- main render
   function updateToolbar() {
     const has = Boolean(state.archive);
+    btnOpen.disabled = state.busy;
+    btnOpen.title = `打开压缩包（${IS_MAC ? '⌘O' : 'Ctrl+O'}）`;
+    btnNew.disabled = state.busy;
+    btnNew.title = `新建压缩包（${IS_MAC ? '⇧⌘N' : 'Ctrl+Shift+N'}）`;
     btnAdd.disabled = state.busy;
     btnAdd.title = has ? '添加文件到当前归档' : '新建压缩包：选择要压缩的文件';
     btnExtract.disabled = state.busy || !has || state.rows.length === 0;
+    btnExtractMenu.disabled = btnExtract.disabled;
     btnTest.disabled = state.busy || !has;
     const selCount = state.selected.size;
     btnRename.disabled = state.busy || !has || selCount !== 1;
@@ -1312,14 +1322,12 @@
 
   function moreMenuItems() {
     const has = Boolean(state.archive);
-    const mod = IS_MAC ? '⌘' : 'Ctrl+';
     const selRows = state.rows.filter((r) => state.selected.has(r.path));
     const single = selRows.length === 1 ? selRows[0] : null;
+    const recent = recentMenuItems(3);
     return [
-      { label: '打开压缩包…', icon: 'folder-open', key: `${mod}O`, action: pickAndOpen },
-      { label: '新建压缩包…', icon: 'plus', key: IS_MAC ? '⇧⌘N' : 'Ctrl+Shift+N', action: () => openCreateDialog() },
-      ...recentMenuItems(3),
-      { sep: true },
+      ...recent,
+      ...(recent.length ? [{ sep: true }] : []),
       { label: '添加文件到压缩包…', icon: 'plus', disabled: !has || state.busy, action: () => addFilesToArchive() },
       { label: '用默认应用打开', icon: 'folder-open', disabled: !single || single.isDir || state.busy, action: () => openEntry(single) },
       { sep: true },
@@ -1659,6 +1667,9 @@
         manualValue: cfg.password || '',
         dest: cfg.dest || '',
         overwrite: cfg.overwrite || 'ask',
+        openAfter: Boolean(cfg.openAfter),
+        autoStart: Boolean(cfg.autoStart),
+        autoStarted: false,
         entries: cfg.entries === undefined ? null : cfg.entries,
         entryPath: cfg.entryPath || null,
         entryName: cfg.entryName || '',
@@ -1677,6 +1688,17 @@
       exOk._label = null;
       exOverlay.hidden = false;
       renderGate();
+      const g = gate;
+      if (g.autoStart && !g.encrypted) {
+        // One-click extraction (context menu / "extract here" verbs): show the
+        // progress state immediately, unless a password is needed first.
+        setTimeout(() => {
+          if (gate !== g || g.pending || g.encrypted) return;
+          g.autoStarted = true;
+          submitGate();
+        }, 0);
+        return;
+      }
       setTimeout(() => {
         if (!gate) return;
         if (gate.kind !== 'extract' || !gate.encrypted) { exOk.focus(); return; }
@@ -1767,6 +1789,9 @@
     exDest.value = prettyDest(g.dest);
     exDest.title = g.dest || '';
     exOverwrite.value = g.overwrite;
+    exOpenRow.hidden = !isExtract;
+    exOpenAfter.checked = Boolean(g.openAfter);
+    exOpenAfter.disabled = g.pending;
     exPw.hidden = !g.encrypted;
 
     exModes.classList.toggle('manual', g.mode === 'manual' || g.attempted);
@@ -1890,6 +1915,7 @@
     exBrowse.disabled = g.pending;
     exDest.disabled = g.pending;
     exOverwrite.disabled = g.pending;
+    exOpenAfter.disabled = g.pending;
   }
 
   function gateSetMode(mode) {
@@ -2098,7 +2124,11 @@
         updateGateDynamic();
         const choice = await askConflict(g, conflicts);
         if (gate !== g) return;
-        if (!choice) { updateGateDynamic(); return; }
+        if (!choice) {
+          if (g.autoStarted) { closeGate(null); return; }
+          updateGateDynamic();
+          return;
+        }
         policy = choice;
         g.pending = true;
         updateGateDynamic();
@@ -2119,7 +2149,11 @@
       return;
     }
     if (gate !== g) return;
-    closeGate({ ok: true, password: pw, mode: g.mode, recordId: g.mode === 'saved' ? g.recordId : null, dest: g.dest });
+    closeGate({
+      ok: true, password: pw, mode: g.mode,
+      recordId: g.mode === 'saved' ? g.recordId : null,
+      dest: g.dest, openAfter: g.openAfter,
+    });
   }
 
   // ---------------------------------------------------------------- extract flow
@@ -2161,6 +2195,54 @@
     };
   }
 
+  function archiveStemOf(arch) {
+    const name = baseName(arch.localPath);
+    return stripExt(name) || name;
+  }
+
+  function canQuickExtract() {
+    if (!state.archive || state.busy || gate) return false;
+    if (isSearchActive() && state.rows.length === 0) return false;
+    return true;
+  }
+
+  /** Bandizip-style quick extraction without the full options dialog.
+   *  Non-encrypted archives start right away (with progress + cancel); encrypted
+   *  ones open the password gate first with the destination pre-filled. */
+  function quickExtract(dest, opts = {}) {
+    return openExtractDialog({ dest, autoStart: true, ...opts });
+  }
+
+  /** Bandizip-style extraction choices shared by the toolbar menu and the
+   *  file-list context menus. `解压到当前文件夹` uses the archive's own folder;
+   *  `解压到 “<name>” 文件夹` uses a sibling folder named after the archive. */
+  function extractMenuItems() {
+    const arch = state.archive;
+    if (!arch) return [];
+    const mod = IS_MAC ? '⌘' : 'Ctrl+';
+    const parent = dirName(arch.localPath) || '.';
+    const stem = archiveStemOf(arch);
+    const stemDest = joinPath(dirName(arch.localPath), stem);
+    const disabled = !canQuickExtract();
+    return [
+      { label: '解压到当前文件夹', icon: 'download', disabled, action: () => quickExtract(parent) },
+      { label: `解压到 “${stem}” 文件夹`, icon: 'folder', disabled, action: () => quickExtract(stemDest) },
+      { label: '解压到…', icon: 'folder-open', key: `${mod}E`, disabled, action: () => openExtractDialog() },
+      { label: '解压并打开', icon: 'folder-open', title: `解压到 “${stem}” 文件夹并打开`, disabled, action: () => quickExtract(stemDest, { openAfter: true }) },
+    ];
+  }
+
+  function archiveContextMenuItems() {
+    return [
+      ...extractMenuItems(),
+      { sep: true },
+      { label: '测试压缩包', icon: 'shield', disabled: state.busy, action: runTest },
+      { label: '刷新', icon: 'archive', key: 'F5', disabled: state.busy, action: () => reloadArchive() },
+      { sep: true },
+      { label: '在文件夹中显示', icon: 'folder', disabled: state.busy, action: revealArchive },
+    ];
+  }
+
   async function openExtractDialog(opts = {}) {
     if (!state.archive || state.busy || gate) return;
     if (isSearchActive() && state.rows.length === 0) return;
@@ -2170,7 +2252,7 @@
     const name = baseName(arch.localPath);
     const scope = computeScope();
     const encrypted = Boolean(arch.encrypted || arch.needs_password);
-    const defaultDest = opts.dest || joinPath(dirName(arch.localPath), stripExt(name) || name);
+    const defaultDest = opts.dest || joinPath(dirName(arch.localPath), archiveStemOf(arch));
     const res = await openGate({
       kind: 'extract',
       archivePath: arch.localPath,
@@ -2183,7 +2265,9 @@
       mode: undefined,
       password: '',
       dest: defaultDest,
-      overwrite: 'ask',
+      overwrite: opts.overwrite || 'ask',
+      openAfter: Boolean(opts.openAfter),
+      autoStart: Boolean(opts.autoStart),
       entries: scope.entries,
       scopeLabel: scope.scopeLabel,
       doneLabel: scope.doneLabel,
@@ -2192,6 +2276,13 @@
       failed: null,
     });
     if (!res || !res.ok) return;
+    if (res.openAfter && res.dest) {
+      try {
+        await invoke('open_folder', { path: res.dest });
+      } catch (e) {
+        toast(parseErr(e).message || '无法打开目标文件夹', true);
+      }
+    }
     const manual = res.mode === 'manual' && res.password;
     if (manual && state.vault.available) {
       const saved = await successSaveFlow({ archiveName: name, doneLabel: scope.doneLabel, password: res.password, dest: res.dest });
@@ -2308,7 +2399,7 @@
       await openArchive(first);
       return;
     }
-    if (!['extract-here', 'extract-to', 'extract-ask', 'test'].includes(action)) return;
+    if (!['extract-here', 'extract-to', 'extract-ask', 'extract-open', 'test'].includes(action)) return;
     if (!(await openArchive(first))) return;
     if (action === 'test') {
       await runTest();
@@ -2318,7 +2409,8 @@
     const name = baseName(arch.localPath);
     let dest = joinPath(dirName(arch.localPath), stripExt(name) || name);
     if (action === 'extract-here') dest = dirName(arch.localPath) || '.';
-    await openExtractDialog({ dest });
+    const autoStart = action === 'extract-here' || action === 'extract-to' || action === 'extract-open';
+    await openExtractDialog({ dest, autoStart, openAfter: action === 'extract-open' });
   }
 
   async function consumeCliAction() {
@@ -3312,11 +3404,22 @@
     btnWinClose.addEventListener('click', () => windowAction('close'));
 
     // toolbar
+    btnOpen.addEventListener('click', pickAndOpen);
+    btnNew.addEventListener('click', () => openCreateDialog());
     btnAdd.addEventListener('click', () => {
       if (state.archive) addFilesToArchive();
       else openCreateDialog();
     });
     btnExtract.addEventListener('click', openExtractDialog);
+    btnExtractMenu.addEventListener('click', () => {
+      if (!menu.hidden && menu._anchor === btnExtractMenu) { closeMenu(); return; }
+      if (state.busy || !state.archive) return;
+      openMenu([
+        ...extractMenuItems(),
+        { sep: true },
+        { label: '测试压缩包', icon: 'shield', disabled: state.busy, action: runTest },
+      ], btnExtractMenu, 'left');
+    });
     btnTest.addEventListener('click', runTest);
     btnRename.addEventListener('click', () => { if (!btnRename.disabled) renameSelected(); });
     btnDelete.addEventListener('click', () => { if (!btnDelete.disabled) deleteSelected(); });
@@ -3468,27 +3571,35 @@
     });
     entryList.addEventListener('contextmenu', (e) => {
       if (state.busy || gate || state.archive == null) return;
-      const rowEl = e.target.closest('.entry');
-      if (!rowEl) return;
       e.preventDefault();
-      const path = rowEl.dataset.path;
-      if (!state.selected.has(path)) selectSingle(path);
-      const sel = state.selected.size;
-      const selRows = state.rows.filter((r) => state.selected.has(r.path));
-      const single = selRows.length === 1 ? selRows[0] : null;
       const fakeAnchor = {
         getBoundingClientRect: () => ({ left: e.clientX, top: e.clientY, right: e.clientX, bottom: e.clientY }),
         classList: { add() {}, remove() {} },
         dataset: {},
         contains: () => false,
       };
+      const rowEl = e.target.closest('.entry');
+      if (!rowEl) {
+        // Right-click on empty space inside the list: archive-level Bandizip menu.
+        clearSelection();
+        openMenu(archiveContextMenuItems(), fakeAnchor, 'left');
+        return;
+      }
+      const path = rowEl.dataset.path;
+      if (!state.selected.has(path)) selectSingle(path);
+      const sel = state.selected.size;
+      const selRows = state.rows.filter((r) => state.selected.has(r.path));
+      const single = selRows.length === 1 ? selRows[0] : null;
       const items = [];
       if (single && single.isDir) {
         items.push({ label: '打开文件夹', icon: 'folder-open', key: 'Enter', action: () => enterDir(single.path) });
       } else if (single) {
         items.push({ label: '打开', icon: 'folder-open', key: 'Enter', action: () => openEntry(single) });
       }
-      items.push({ label: sel === 1 ? '解压所选项目…' : `解压所选 ${sel} 个项目…`, icon: 'download', disabled: state.busy, action: openExtractDialog });
+      if (items.length) items.push({ sep: true });
+      items.push(...extractMenuItems());
+      items.push({ sep: true });
+      items.push({ label: '测试压缩包', icon: 'shield', disabled: state.busy, action: runTest });
       items.push({ sep: true });
       items.push({ label: '重命名', icon: 'pencil', key: 'F2', disabled: sel !== 1, action: renameSelected });
       items.push({ label: '删除', icon: 'trash', danger: true, disabled: state.busy, action: deleteSelected });
@@ -3524,6 +3635,9 @@
     });
     exOverwrite.addEventListener('change', () => {
       if (gate && !gate.pending) { gate.overwrite = exOverwrite.value; }
+    });
+    exOpenAfter.addEventListener('change', () => {
+      if (gate && !gate.pending) gate.openAfter = exOpenAfter.checked;
     });
     exDest.addEventListener('click', gatePickDest);
     exBrowse.addEventListener('click', gatePickDest);

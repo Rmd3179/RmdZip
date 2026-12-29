@@ -1271,8 +1271,8 @@ fn parse_cli_args(args: &[String]) -> Option<CliAction> {
     while i < args.len() {
         let arg = &args[i];
         match arg.as_str() {
-            "--open" | "--extract-here" | "--extract-to" | "--extract-ask" | "--test"
-            | "--add-to" | "--new-archive" => {
+            "--open" | "--extract-here" | "--extract-to" | "--extract-ask" | "--extract-open"
+            | "--test" | "--add-to" | "--new-archive" => {
                 action = arg.trim_start_matches("--").to_string();
             }
             "--compress" => {
@@ -1559,6 +1559,37 @@ async fn save_file_dialog(
                 .to_string(),
         )),
         None => Ok(None),
+    }
+}
+
+/// Open a folder in the system file manager (used by "extract and open" and
+/// the extract dialog's "open destination folder" option).
+#[tauri::command]
+fn open_folder(path: String) -> Result<(), String> {
+    let p = Path::new(&path);
+    if !p.is_dir() {
+        return Err("目标文件夹不存在".to_string());
+    }
+    #[cfg(target_os = "macos")]
+    {
+        Command::new("open")
+            .arg(&path)
+            .spawn()
+            .map_err(|e| format!("无法打开文件夹: {e}"))?;
+        Ok(())
+    }
+    #[cfg(target_os = "windows")]
+    {
+        Command::new("explorer")
+            .arg(&path)
+            .spawn()
+            .map_err(|e| format!("无法打开文件夹: {e}"))?;
+        Ok(())
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    {
+        let _ = path;
+        Err("当前平台暂不支持打开文件夹".to_string())
     }
 }
 
@@ -1921,6 +1952,7 @@ pub fn run() {
             pick_file,
             save_file_dialog,
             reveal_in_folder,
+            open_folder,
             open_external_url,
             open_archive_entry,
             quick_compress,
@@ -2342,6 +2374,11 @@ mod tests {
         assert_eq!(a.action, "extract-here");
         assert_eq!(a.paths, vec![abs.to_string()]);
         assert_eq!(a.format, "");
+
+        let open_after =
+            parse_cli_args(&["--extract-open".to_string(), abs.to_string()]).unwrap();
+        assert_eq!(open_after.action, "extract-open");
+        assert_eq!(open_after.paths, vec![abs.to_string()]);
 
         let c = parse_cli_args(&[
             "--compress".to_string(),

@@ -51,7 +51,7 @@
       <div class="titlebar-left" data-tauri-drag-region>
         <img class="title-app-icon" src="assets/app-icon.png" alt="" width="16" height="16" draggable="false">
         <span class="title-app-name">RmdZip</span>
-        <span class="title-app-version" id="title-version">v1.0.1</span>
+        <span class="title-app-version" id="title-version">v1.0.2</span>
       </div>
       <div class="win-controls">
         <button class="win-ctl" id="win-min" title="最小化" aria-label="最小化"><svg class="icon"><use href="#i-minus"/></svg></button>
@@ -71,12 +71,23 @@
 
     <!-- Main toolbar (macOS top bar: drag region, first button clears native traffic lights) -->
     <div class="toolbar" role="toolbar" aria-label="主工具栏" data-tauri-drag-region>
+      <button class="tb-btn" id="btn-open" title="打开压缩包">
+        <svg class="icon"><use href="#i-folder-open"/></svg><span>打开</span>
+      </button>
+      <button class="tb-btn" id="btn-new" title="新建压缩包">
+        <svg class="icon"><use href="#i-archive"/></svg><span>新建</span>
+      </button>
       <button class="tb-btn" id="btn-add" title="添加文件或新建压缩包">
         <svg class="icon"><use href="#i-plus"/></svg><span>添加</span>
       </button>
-      <button class="tb-btn accent" id="btn-extract" title="解压所选项目" disabled>
-        <svg class="icon"><use href="#i-download"/></svg><span>解压</span>
-      </button>
+      <div class="tb-split">
+        <button class="tb-btn accent" id="btn-extract" title="解压所选项目" disabled>
+          <svg class="icon"><use href="#i-download"/></svg><span>解压</span>
+        </button>
+        <button class="tb-btn accent tb-caret" id="btn-extract-menu" title="更多解压方式" aria-haspopup="menu" aria-label="更多解压方式" disabled>
+          <svg class="icon"><use href="#i-chevron-down"/></svg>
+        </button>
+      </div>
       <button class="tb-btn" id="btn-test" title="测试压缩包完整性" disabled>
         <svg class="icon"><use href="#i-shield"/></svg><span>测试</span>
       </button>
@@ -158,7 +169,7 @@
     <footer class="statusbar">
       <span class="status-left" id="status-left">0 个项目</span>
       <span class="status-right" id="status-right"></span>
-      <span class="status-app" id="status-app"><span class="status-app-name">RmdZip</span><span class="status-app-version" id="app-version">1.0.1</span></span>
+      <span class="status-app" id="status-app"><span class="status-app-name">RmdZip</span><span class="status-app-version" id="app-version">1.0.2</span></span>
     </footer>
 
     <!-- Context / popover menu -->
@@ -199,6 +210,11 @@
           </div>
         </div>
       </div>
+
+      <label class="check-row ex-open-row" id="ex-open-row" hidden>
+        <input type="checkbox" id="ex-open-after">
+        <span>解压完成后打开目标文件夹</span>
+      </label>
 
       <div class="callout" id="ex-callout" hidden></div>
 
@@ -488,7 +504,7 @@
         <img class="about-icon" src="assets/app-icon.png" alt="" width="44" height="44">
         <div class="about-head-text">
           <h2 id="about-title">RmdZip</h2>
-          <p id="about-version">版本 1.0.1 · MIT 许可证</p>
+          <p id="about-version">版本 1.0.2 · MIT 许可证</p>
         </div>
       </div>
       <div class="about-shot-frame">
