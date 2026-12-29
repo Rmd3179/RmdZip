@@ -79,7 +79,7 @@ html.win .mac-only { display: none !important; }
   background: #FFFFFF;
   overflow: hidden;
 }
-html.win .app { border: 1px solid var(--line-strong); }
+html.win .app { border: 1px solid var(--line-strong); border-radius: 5px; }
 
 /* Title bar (Windows only — macOS has native overlay traffic lights and no custom band) */
 
@@ -95,14 +95,35 @@ html.win .app { border: 1px solid var(--line-strong); }
 .titlebar-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex: 1;
   min-width: 0;
   height: 100%;
   padding-right: 28px; /* keep clear of the caption buttons */
   pointer-events: none;
 }
-.title-app-icon { width: 17px; height: 17px; color: var(--blue); stroke-width: 2; }
+.title-app-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 3.5px;
+  object-fit: contain;
+  user-select: none;
+}
+.title-app-name {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.1px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.title-app-version {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 
 .win-controls { display: flex; align-self: stretch; flex: none; }
 .win-ctl {
@@ -307,9 +328,9 @@ html.win .tb-search input[type="search"] { height: 28px; font-size: 12.5px; bord
 }
 .col-head .col-sort:hover { color: var(--ink); }
 .col-head .col-sort.c-name { flex: 1; min-width: 0; }
-.col-head .col-sort.c-loc { flex: 0 0 150px; }
-.col-head .col-sort.c-size { flex: 0 0 94px; }
-.col-head .col-sort.c-date { flex: 0 0 192px; }
+.col-head .col-sort.c-loc { flex: 0 0 112px; }
+.col-head .col-sort.c-size { flex: 0 0 78px; }
+.col-head .col-sort.c-date { flex: 0 0 138px; }
 .col-head .sort-ic {
   width: 12px;
   height: 12px;
@@ -322,8 +343,8 @@ html.win .tb-search input[type="search"] { height: 28px; font-size: 12.5px; bord
 .col-sort.active .sort-ic { opacity: 1; color: var(--blue); }
 .col-sort.active .sort-ic.asc { transform: rotate(180deg); }
 .entry .e-loc {
-  flex: 0 0 150px;
-  padding-right: 12px;
+  flex: 0 0 112px;
+  padding-right: 10px;
   color: var(--ink-soft);
   font-size: 12px;
   white-space: nowrap;
@@ -410,6 +431,91 @@ html.win .tb-search input[type="search"] { height: 28px; font-size: 12.5px; bord
 }
 .badge .icon { width: 12px; height: 12px; stroke-width: 2; }
 
+/* Workspace split: folder tree sidebar + file pane --------------------------- */
+
+.workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background: #FFFFFF;
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 168px;
+  width: 168px;
+  min-height: 0;
+  background: #F8FAFC;
+  border-right: 1px solid var(--line);
+  user-select: none;
+}
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 32px;
+  padding: 0 13px;
+  background: var(--panel-soft);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.folder-tree {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 6px 5px 10px;
+}
+.folder-tree::-webkit-scrollbar { width: 8px; height: 8px; }
+.folder-tree::-webkit-scrollbar-thumb { background: #D5DCE6; border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+.tree-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding-right: 8px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: default;
+}
+.tree-item:hover { background: #EEF2F7; }
+.tree-item.current { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+.tree-item.current .tree-ic { color: var(--blue); }
+.tree-toggle {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #7B8695;
+  cursor: pointer;
+}
+.tree-toggle:hover { background: #E2E9F1; color: var(--ink); }
+.tree-toggle .icon { width: 12px; height: 12px; stroke-width: 2.2; transition: transform 0.1s; }
+.tree-toggle-spacer { flex: none; width: 18px; }
+.tree-item.collapsed .tree-toggle .icon { transform: rotate(-90deg); }
+.tree-ic { width: 15px; height: 15px; flex: none; color: var(--blue); stroke-width: 1.9; }
+.tree-item.tree-root .tree-ic { color: var(--ink-soft); }
+.tree-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+html.kbd .tree-item:focus-visible, html.kbd .tree-toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; border-radius: 6px; }
+
+.content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
 /* Column header + list ------------------------------------------------------ */
 
 .col-head {
@@ -417,7 +523,7 @@ html.win .tb-search input[type="search"] { height: 28px; font-size: 12.5px; bord
   align-items: center;
   flex: none;
   height: 32px;
-  padding: 0 18px;
+  padding: 0 14px;
   background: var(--panel-soft);
   border-bottom: 1px solid var(--line);
   color: var(--ink-soft);
@@ -426,9 +532,9 @@ html.win .tb-search input[type="search"] { height: 28px; font-size: 12.5px; bord
   user-select: none;
 }
 .col-head .c-name { flex: 1; min-width: 0; }
-.col-head .c-type { flex: 0 0 114px; }
-.col-head .c-size { flex: 0 0 94px; }
-.col-head .c-date { flex: 0 0 192px; }
+.col-head .c-type { flex: 0 0 96px; }
+.col-head .c-size { flex: 0 0 78px; }
+.col-head .c-date { flex: 0 0 138px; }
 
 .list-area {
   display: flex;
@@ -452,7 +558,7 @@ html.win .tb-search input[type="search"] { height: 28px; font-size: 12.5px; bord
   display: flex;
   align-items: center;
   height: 35px;
-  padding: 0 18px;
+  padding: 0 14px;
   color: var(--ink);
   font-size: 12.5px;
   cursor: default;
@@ -474,7 +580,7 @@ html.win .tb-search input[type="search"] { height: 28px; font-size: 12.5px; bord
 .entry .e-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .entry .e-lock { width: 12px; height: 12px; color: #7B8695; flex: none; stroke-width: 2; }
 .entry .e-type {
-  flex: 0 0 114px;
+  flex: 0 0 96px;
   padding-right: 8px;
   color: var(--ink-soft);
   font-size: 12.5px;
@@ -482,8 +588,17 @@ html.win .tb-search input[type="search"] { height: 28px; font-size: 12.5px; bord
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.entry .e-size { flex: 0 0 94px; color: var(--ink-soft); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.entry .e-date { flex: 0 0 192px; color: var(--ink-soft); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.entry .e-size { flex: 0 0 78px; color: var(--ink-soft); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.entry .e-date { flex: 0 0 138px; color: var(--ink-soft); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Narrow windows (near the 660px minimum): drop secondary columns so the
+   file name keeps a readable width beside the folder sidebar. */
+@media (max-width: 700px) {
+  .sidebar { flex-basis: 148px; width: 148px; }
+  .col-head .c-type, .entry .e-type { display: none; }
+  .col-head.is-search .col-sort.c-date, .entries.searching .entry .e-date { display: none; }
+  .col-head .col-sort.c-loc, .entries.searching .entry .e-loc { flex-basis: 96px; }
+}
 
 /* Empty state --------------------------------------------------------------- */
 

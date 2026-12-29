@@ -8,17 +8,23 @@ RmdZip 是一个跨平台（macOS / Windows）的 7-Zip 图形界面客户端，
 
 在 [Releases](https://github.com/Rmd3179/RmdZip/releases/latest) 页面下载安装包：
 
-- **macOS（Apple Silicon）**：`RmdZip_1.0.0_aarch64.dmg`
-- **Windows（x64）**：`RmdZip_1.0.0_x64-setup.exe`（NSIS 安装包）或 `RmdZip_1.0.0_x64_en-US.msi`
+- **macOS（Apple Silicon）**：`RmdZip_1.0.1_aarch64.dmg`
+- **Windows（x64）**：`RmdZip_1.0.1_x64-setup.exe`（NSIS 安装包，带 RmdZip 图标）或 `RmdZip_1.0.1_x64_en-US.msi`
 
 ## 功能特性
 
 - **归档管理**：打开并浏览 7z、zip、rar、tar、gz 等常见归档；解压、测试完整性、新建归档、向归档添加文件、在归档内重命名 / 删除条目。
+- **左边栏文件夹视图**：展开归档时，左侧边栏显示归档内完整的文件夹树（含根节点），点击文件夹即可跳转到该目录查看其中的文件；右侧以列表形式浏览文件与子文件夹。
+- **归档内文件操作**：在归档内双击 / 按 Enter 可用默认应用打开文件（含加密归档：需要密码时先输入密码再打开）；在文件上右键可「打开」「打开文件夹」「属性」等操作；支持多层文件夹结构浏览。
+- **Windows 右键菜单**：安装后，在资源管理器中对文件 / 文件夹或压缩包右键可使用「用 RmdZip 打开」「解压到当前文件夹」「解压到单独文件夹」「解压到…」「测试压缩包」「压缩为 ZIP」「压缩为 7Z」「添加到压缩包…」「新建压缩包…」等菜单项（带 RmdZip 图标）。
+- **Windows 顶部标题栏**：显示 RmdZip 图标、软件名与版本号，与窗口控制按钮齐平。
+
 - **加密归档**：支持「使用已保存的密码」或「手动输入」两种方式；手动输入的密码验证通过后才提示保存；密码错误时保留目标目录与覆盖设置便于重试；只使用用户明确选择的密码，不会自动尝试其他已保存条目。
 - **密码管理**：已保存记录只展示用户自定义的名称与提示（不显示明文密码），支持新增、重命名、删除。密码密文保存在系统凭据库（macOS 钥匙串 / Windows 凭据管理器），本地配置文件只保存 `id`、`name`、`hint` 与记录 `id`。
 - **最近打开**：记录最近打开过的归档（最多 10 条，最新在前），文件缺失时仍会列出并标注「找不到文件」，点击即可从列表移除。
 - **归档内搜索与排序**：工具栏搜索框在整个归档内即时筛选（80 ms 防抖、支持中文输入法组合输入、分块渲染大列表），点击列头可按名称、位置、大小、修改时间切换升序 / 降序。
 - **高级选项**：新建归档时可设置压缩等级、字典大小、线程数、固实压缩与分卷大小。
+- **界面打磨**：Windows 窗口边角为 5° 圆角，顶部标题栏显示图标、软件名与版本；macOS 使用原生 Traffic Lights。
 - **覆盖策略**：解压 / 导出时对已存在的文件可选择替换、保留两者或跳过；默认不会写入目标目录之外的路径。
 
 ## 技术栈
@@ -43,9 +49,12 @@ RmdZip 是一个跨平台（macOS / Windows）的 7-Zip 图形界面客户端，
 │   │   ├── engine*            # 构建时由 build.rs 暂存生成（不提交）
 │   ├── icons/                 # 应用图标
 │   ├── capabilities/          # Tauri 权限配置
+│   ├── windows/               # Windows 安装器资源
+│   │   ├── hooks.nsh          # NSIS 安装钩子：添加右键菜单与卸载清理
+│   │   └── context-menu.wxs   # WiX 资源：MSI 的右键菜单注册
 │   ├── build.rs               # 按平台暂存引擎为 resources/engine(.exe)
 │   ├── Cargo.toml / Cargo.lock
-│   ├── tauri.conf.json        # 基础窗口与打包配置（version 1.0.0）
+│   ├── tauri.conf.json        # 基础窗口与打包配置（version 1.0.1）
 │   ├── tauri.macos.conf.json  # macOS 窗口配置
 │   └── tauri.windows.conf.json# Windows 窗口配置
 ├── README.md
@@ -85,8 +94,8 @@ cd src-tauri && cargo test --release
 
 ## 平台状态
 
-- **macOS（Apple Silicon）**：已在本机构建并验证，可生成 `RmdZip.app` 与 `RmdZip_1.0.0_aarch64.dmg`。
-- **Windows（x64）**：由 GitHub Actions（`.github/workflows/windows-release.yml`，`windows-latest`）自动构建，生成 `RmdZip_1.0.0_x64-setup.exe`（NSIS）与 `RmdZip_1.0.0_x64_en-US.msi`，已随 `v1.0.0` Release 一同发布；尚未在 Windows 实机上进行界面与功能验证。
+- **macOS（Apple Silicon）**：已在本机构建并验证，可生成 `RmdZip.app` 与 `RmdZip_1.0.1_aarch64.dmg`。
+- **Windows（x64）**：由 GitHub Actions（`.github/workflows/windows-release.yml`，`windows-latest`）自动构建，生成 `RmdZip_1.0.1_x64-setup.exe`（NSIS）与 `RmdZip_1.0.1_x64_en-US.msi`，已随 `v1.0.1` Release 一同发布；安装包带有 RmdZip 图标，并通过 NSIS/WiX 向资源管理器添加「用 RmdZip 打开」等右键菜单（安装后可用）；尚未在 Windows 实机上进行界面与功能验证。
 
 ## 本地数据
 
@@ -114,4 +123,4 @@ cd src-tauri && cargo test --release
 
 ## 说明
 
-- 当前版本：`1.0.0`。
+- 当前版本：`1.0.1`。

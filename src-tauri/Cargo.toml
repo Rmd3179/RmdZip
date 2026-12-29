@@ -1,6 +1,6 @@
 [package]
 name = "rmdzip"
-version = "1.0.0"
+version = "1.0.1"
 description = "RmdZip — a 7-Zip front-end with an Apple HIG / Liquid Glass interface"
 authors = ["Rmd3179"]
 license = "MIT"

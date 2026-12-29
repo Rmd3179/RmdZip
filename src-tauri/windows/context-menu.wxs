@@ -1,0 +1,1053 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RmdZip — Explorer right-click menu for the MSI installer (mirrors windows/hooks.nsh). -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <DirectoryRef Id="INSTALLDIR">
+      <Component Id="RmdZipContextMenu" Guid="067919ba-1940-4fee-abc4-13b288495f81">
+        <RegistryKey Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\RmdZip.exe">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot;" KeyPath="yes"/>
+          <RegistryValue Name="Path" Type="string" Value="[INSTALLDIR]"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\*\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\*\shell\RmdZip\shell\10zip">
+          <RegistryValue Type="string" Value="压缩为 ZIP"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\*\shell\RmdZip\shell\10zip\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --compress zip &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\*\shell\RmdZip\shell\11sevenzip">
+          <RegistryValue Type="string" Value="压缩为 7Z"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\*\shell\RmdZip\shell\11sevenzip\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --compress 7z &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\*\shell\RmdZip\shell\20add">
+          <RegistryValue Type="string" Value="添加到压缩包…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\*\shell\RmdZip\shell\20add\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --add-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\Directory\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\Directory\shell\RmdZip\shell\10zip">
+          <RegistryValue Type="string" Value="压缩为 ZIP"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\Directory\shell\RmdZip\shell\10zip\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --compress zip &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\Directory\shell\RmdZip\shell\11sevenzip">
+          <RegistryValue Type="string" Value="压缩为 7Z"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\Directory\shell\RmdZip\shell\11sevenzip\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --compress 7z &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\Directory\shell\RmdZip\shell\20add">
+          <RegistryValue Type="string" Value="添加到压缩包…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\Directory\shell\RmdZip\shell\20add\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --add-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\Directory\Background\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\Directory\Background\shell\RmdZip\shell\10new">
+          <RegistryValue Type="string" Value="添加到压缩包…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\Directory\Background\shell\RmdZip\shell\10new\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --new-archive &quot;%V&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.7z\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.7z\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.7z\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.7z\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.7z\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.7z\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.7z\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.7z\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.7z\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.7z\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.7z\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zip\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zip\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zip\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zip\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zip\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zip\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zip\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zip\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zip\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zip\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zip\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rar\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rar\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rar\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rar\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rar\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rar\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rar\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rar\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rar\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rar\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rar\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tar\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tar\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tar\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tar\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tar\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tar\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tar\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tar\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tar\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tar\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tar\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.gz\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.gz\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.gz\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.gz\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.gz\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.gz\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.gz\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.gz\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.gz\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.gz\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.gz\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tgz\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tgz\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tgz\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tgz\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tgz\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tgz\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tgz\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tgz\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tgz\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tgz\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tgz\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.bz2\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.bz2\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.bz2\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.bz2\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.bz2\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.bz2\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.bz2\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.bz2\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.bz2\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.bz2\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.bz2\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tbz2\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tbz2\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tbz2\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tbz2\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tbz2\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tbz2\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tbz2\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tbz2\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tbz2\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tbz2\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.tbz2\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.xz\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.xz\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.xz\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.xz\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.xz\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.xz\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.xz\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.xz\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.xz\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.xz\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.xz\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.txz\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.txz\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.txz\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.txz\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.txz\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.txz\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.txz\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.txz\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.txz\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.txz\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.txz\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zst\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zst\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zst\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zst\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zst\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zst\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zst\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zst\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zst\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zst\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.zst\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cab\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cab\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cab\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cab\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cab\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cab\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cab\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cab\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cab\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cab\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cab\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.iso\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.iso\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.iso\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.iso\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.iso\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.iso\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.iso\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.iso\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.iso\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.iso\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.iso\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.jar\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.jar\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.jar\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.jar\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.jar\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.jar\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.jar\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.jar\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.jar\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.jar\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.jar\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.wim\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.wim\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.wim\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.wim\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.wim\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.wim\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.wim\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.wim\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.wim\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.wim\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.wim\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.arj\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.arj\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.arj\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.arj\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.arj\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.arj\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.arj\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.arj\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.arj\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.arj\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.arj\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lzh\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lzh\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lzh\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lzh\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lzh\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lzh\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lzh\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lzh\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lzh\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lzh\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lzh\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lha\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lha\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lha\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lha\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lha\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lha\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lha\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lha\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lha\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lha\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.lha\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cpio\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cpio\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cpio\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cpio\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cpio\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cpio\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cpio\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cpio\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cpio\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cpio\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.cpio\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rpm\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rpm\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rpm\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rpm\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rpm\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rpm\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rpm\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rpm\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rpm\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rpm\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.rpm\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.deb\shell\RmdZip">
+          <RegistryValue Type="string" Value="RmdZip"/>
+          <RegistryValue Name="MUIVerb" Type="string" Value="RmdZip"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="SubCommands" Type="string" Value=""/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.deb\shell\RmdZip\shell\01open">
+          <RegistryValue Type="string" Value="用 RmdZip 打开"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.deb\shell\RmdZip\shell\01open\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --open &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.deb\shell\RmdZip\shell\02extracthere">
+          <RegistryValue Type="string" Value="解压到当前文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.deb\shell\RmdZip\shell\02extracthere\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-here &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.deb\shell\RmdZip\shell\03extractto">
+          <RegistryValue Type="string" Value="解压到单独文件夹"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.deb\shell\RmdZip\shell\03extractto\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-to &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.deb\shell\RmdZip\shell\04extractask">
+          <RegistryValue Type="string" Value="解压到…"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.deb\shell\RmdZip\shell\04extractask\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --extract-ask &quot;%1&quot;"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.deb\shell\RmdZip\shell\05test">
+          <RegistryValue Type="string" Value="测试压缩包"/>
+          <RegistryValue Name="Icon" Type="string" Value="&quot;[!Path]&quot;,0"/>
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single"/>
+        </RegistryKey>
+        <RegistryKey Root="HKMU" Key="Software\Classes\SystemFileAssociations\.deb\shell\RmdZip\shell\05test\command">
+          <RegistryValue Type="string" Value="&quot;[!Path]&quot; --test &quot;%1&quot;"/>
+        </RegistryKey>
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+</Wix>

@@ -994,6 +994,324 @@ async fn find_conflicts(
     .unwrap_or_default()
 }
 
+// ---------------------------------------------------------------- entry preview (open in default app)
+
+fn safe_entry_rel(entry: &str) -> Option<String> {
+    let rel = normalize_rel(entry).trim_end_matches('/').to_string();
+    if rel.is_empty() || rel.starts_with('/') {
+        return None;
+    }
+    let mut parts: Vec<&str> = Vec::new();
+    for part in rel.split('/') {
+        if part.is_empty() || part == "." {
+            continue;
+        }
+        if part == ".." || part.contains(':') || part.contains('\\') || part.contains('\0') {
+            return None;
+        }
+        parts.push(part);
+    }
+    if parts.is_empty() {
+        None
+    } else {
+        Some(parts.join("/"))
+    }
+}
+
+fn preview_root() -> PathBuf {
+    std::env::temp_dir().join("rmdzip-preview")
+}
+
+fn unique_token() -> String {
+    format!(
+        "{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0)
+    )
+}
+
+fn find_first_file(dir: &Path) -> Option<PathBuf> {
+    let rd = std::fs::read_dir(dir).ok()?;
+    let mut dirs = Vec::new();
+    for entry in rd.flatten() {
+        let p = entry.path();
+        if p.is_dir() {
+            dirs.push(p);
+        } else if p.is_file() {
+            return Some(p);
+        }
+    }
+    for d in dirs {
+        if let Some(found) = find_first_file(&d) {
+            return Some(found);
+        }
+    }
+    None
+}
+
+/// Extract exactly one archive entry into an isolated folder under the OS temp
+/// directory so the UI can hand it to the default application. Nothing is
+/// written outside that temp folder.
+fn extract_entry_preview(
+    engine: &Path,
+    task: Task,
+    archive: &str,
+    entry: &str,
+    password: Option<String>,
+) -> Result<PathBuf, EngineError> {
+    let archive_path = PathBuf::from(archive);
+    if !archive_path.exists() {
+        return Err(EngineError::new("not_found", format!("找不到压缩文件: {archive}")));
+    }
+    let rel = safe_entry_rel(entry)
+        .ok_or_else(|| EngineError::new("failed", "项目名称无效，无法打开"))?;
+    let dir = preview_root().join(unique_token());
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| EngineError::new("failed", format!("无法创建临时预览目录: {e}")))?;
+    let filter = if cfg!(windows) { rel.replace('/', "\\") } else { rel.clone() };
+    if let Err(err) = extract_impl(
+        engine,
+        task,
+        archive.to_string(),
+        dir.to_string_lossy().to_string(),
+        password,
+        Some(vec![filter]),
+        Some("overwrite".to_string()),
+    ) {
+        let _ = std::fs::remove_dir_all(&dir);
+        return Err(err);
+    }
+    let direct = dir.join(&rel);
+    if direct.is_file() {
+        return Ok(direct);
+    }
+    match find_first_file(&dir) {
+        Some(found) => Ok(found),
+        None => {
+            let _ = std::fs::remove_dir_all(&dir);
+            Err(EngineError::new("failed", "无法定位已解压的文件"))
+        }
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn open_path_with_default(path: &Path) -> std::io::Result<()> {
+    Command::new("open").arg(path).spawn().map(|_| ())
+}
+
+#[cfg(target_os = "windows")]
+fn open_path_with_default(path: &Path) -> std::io::Result<()> {
+    use std::os::windows::ffi::OsStrExt;
+    #[link(name = "shell32")]
+    extern "system" {
+        fn ShellExecuteW(
+            hwnd: *mut core::ffi::c_void,
+            lp_operation: *const u16,
+            lp_file: *const u16,
+            lp_parameters: *const u16,
+            lp_directory: *const u16,
+            n_show_cmd: i32,
+        ) -> *mut core::ffi::c_void;
+    }
+    let wide: Vec<u16> = path.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
+    let op: Vec<u16> = "open".encode_utf16().chain(std::iter::once(0)).collect();
+    // ShellExecuteW returns a value > 32 on success. No console window is created.
+    let res = unsafe {
+        ShellExecuteW(
+            std::ptr::null_mut(),
+            op.as_ptr(),
+            wide.as_ptr(),
+            std::ptr::null(),
+            std::ptr::null(),
+            1,
+        )
+    };
+    if (res as isize) > 32 {
+        Ok(())
+    } else {
+        Err(std::io::Error::new(std::io::ErrorKind::Other, "无法启动默认应用"))
+    }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+fn open_path_with_default(path: &Path) -> std::io::Result<()> {
+    let _ = path;
+    Err(std::io::Error::new(std::io::ErrorKind::Unsupported, "当前平台暂不支持打开文件"))
+}
+
+/// Extract a single entry to a temp folder and open it with the OS default app.
+#[tauri::command]
+async fn open_archive_entry(
+    app: tauri::AppHandle,
+    task: tauri::State<'_, Task>,
+    archive: String,
+    entry: String,
+    password: Option<String>,
+) -> Result<String, EngineError> {
+    let task = task.inner().clone();
+    let engine = engine_path(&app);
+    tauri::async_runtime::spawn_blocking(move || {
+        let path = extract_entry_preview(&engine, task, &archive, &entry, password)?;
+        open_path_with_default(&path).map_err(|e| {
+            EngineError::new("failed", format!("无法用默认应用打开文件: {e}"))
+        })?;
+        Ok(path.to_string_lossy().to_string())
+    })
+    .await
+    .map_err(|e| EngineError::new("failed", format!("打开文件任务失败: {e}")))?
+}
+
+// ---------------------------------------------------------------- quick compress (Explorer menu)
+
+fn unique_archive_path(dir: &Path, stem: &str, ext: &str) -> PathBuf {
+    let mut candidate = dir.join(format!("{stem}{ext}"));
+    let mut n = 2u32;
+    while candidate.exists() && n < 10_000 {
+        candidate = dir.join(format!("{stem} ({n}){ext}"));
+        n += 1;
+    }
+    candidate
+}
+
+/// One-click archive creation for the Explorer context menu: writes
+/// `<name>.zip` / `<name>.7z` next to the first selected item and never
+/// overwrites an existing file.
+fn quick_compress_impl(
+    engine: &Path,
+    task: Task,
+    files: Vec<String>,
+    format: String,
+) -> Result<String, String> {
+    if files.is_empty() {
+        return Err("没有要压缩的文件".to_string());
+    }
+    let fmt = if format == "7z" { "7z" } else { "zip" };
+    let first = PathBuf::from(&files[0]);
+    let parent = first
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .map(|p| p.to_path_buf())
+        .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+    let raw = first
+        .file_name()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_else(|| "archive".to_string());
+    let stem = if first.is_dir() {
+        raw.clone()
+    } else {
+        Path::new(&raw)
+            .file_stem()
+            .map(|s| s.to_string_lossy().to_string())
+            .filter(|s| !s.is_empty())
+            .unwrap_or(raw)
+    };
+    let ext = if fmt == "7z" { ".7z" } else { ".zip" };
+    let dest = unique_archive_path(&parent, &stem, ext);
+    create_impl(
+        engine,
+        task,
+        files,
+        dest.to_string_lossy().to_string(),
+        fmt.to_string(),
+        None,
+        Some("5".to_string()),
+        None,
+        None,
+        Some(fmt == "7z"),
+        None,
+    )?;
+    Ok(dest.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+async fn quick_compress(
+    app: tauri::AppHandle,
+    task: tauri::State<'_, Task>,
+    files: Vec<String>,
+    format: String,
+) -> Result<String, String> {
+    let task = task.inner().clone();
+    let engine = engine_path(&app);
+    tauri::async_runtime::spawn_blocking(move || quick_compress_impl(&engine, task, files, format))
+        .await
+        .map_err(|e| format!("压缩任务失败: {e}"))?
+}
+
+// ---------------------------------------------------------------- Explorer context-menu CLI
+
+/// Action requested on the command line (Windows Explorer verbs, or an archive
+/// passed to the executable). Consumed once by the frontend after it loads.
+#[derive(Serialize, Clone, Debug)]
+struct CliAction {
+    action: String,
+    paths: Vec<String>,
+    format: String,
+}
+
+struct CliState(Mutex<Option<CliAction>>);
+
+fn resolve_cli_path(raw: &str) -> String {
+    let p = PathBuf::from(raw);
+    let abs = if p.is_absolute() {
+        p
+    } else {
+        std::env::current_dir().map(|d| d.join(&p)).unwrap_or(p)
+    };
+    abs.to_string_lossy().to_string()
+}
+
+fn parse_cli_args(args: &[String]) -> Option<CliAction> {
+    let mut action = String::new();
+    let mut format = String::new();
+    let mut paths: Vec<String> = Vec::new();
+    let mut i = 0;
+    while i < args.len() {
+        let arg = &args[i];
+        match arg.as_str() {
+            "--open" | "--extract-here" | "--extract-to" | "--extract-ask" | "--test"
+            | "--add-to" | "--new-archive" => {
+                action = arg.trim_start_matches("--").to_string();
+            }
+            "--compress" => {
+                action = "compress".to_string();
+                if i + 1 < args.len() && !args[i + 1].starts_with("--") {
+                    format = args[i + 1].to_lowercase();
+                    i += 1;
+                }
+            }
+            _ if arg.starts_with('-') => {}
+            _ => paths.push(arg.clone()),
+        }
+        i += 1;
+    }
+    if action.is_empty() {
+        if paths.is_empty() {
+            return None;
+        }
+        action = "open".to_string();
+    }
+    if action == "compress" && format != "7z" && format != "zip" {
+        format = "zip".to_string();
+    }
+    if action != "new-archive" && paths.is_empty() {
+        return None;
+    }
+    let resolved: Vec<String> = paths.iter().map(|p| resolve_cli_path(p)).collect();
+    Some(CliAction {
+        action,
+        paths: resolved,
+        format,
+    })
+}
+
+#[tauri::command]
+fn take_cli_action(state: tauri::State<'_, CliState>) -> Option<CliAction> {
+    state.0.lock().ok().and_then(|mut guard| guard.take())
+}
+
 // ---------------------------------------------------------------- password vault
 
 fn index_path(app: &tauri::AppHandle) -> PathBuf {
@@ -1502,10 +1820,82 @@ fn window_action(app: tauri::AppHandle, action: String) -> Result<(), String> {
 
 // ---------------------------------------------------------------- entry
 
+/// Round the frameless Windows window to a ~5 logical px corner radius.
+/// Uses a Win32 window region (works on every supported Windows version and
+/// does not require a transparent/layered window). Maximized windows keep
+/// their full rectangular region so the screen edges stay square.
+#[cfg(target_os = "windows")]
+fn round_window_corners(window: &tauri::WebviewWindow) {
+    use std::ffi::c_void;
+
+    #[link(name = "user32")]
+    extern "system" {
+        fn SetWindowRgn(hwnd: *mut c_void, hrgn: *mut c_void, redraw: i32) -> i32;
+    }
+    #[link(name = "gdi32")]
+    extern "system" {
+        fn CreateRoundRectRgn(x1: i32, y1: i32, x2: i32, y2: i32, w: i32, h: i32) -> *mut c_void;
+    }
+
+    let Ok(hwnd) = window.hwnd() else {
+        return;
+    };
+    let hwnd_ptr = hwnd.0 as *mut c_void;
+
+    let maximized = window.is_maximized().unwrap_or(false);
+    let fullscreen = window.is_fullscreen().unwrap_or(false);
+    if maximized || fullscreen {
+        unsafe {
+            SetWindowRgn(hwnd_ptr, std::ptr::null_mut(), 1);
+        }
+        return;
+    }
+
+    let Ok(size) = window.inner_size() else {
+        return;
+    };
+    let w = size.width as i32;
+    let h = size.height as i32;
+    if w <= 0 || h <= 0 {
+        return;
+    }
+    let scale = window.scale_factor().unwrap_or(1.0);
+    let radius = ((5.0 * scale).round() as i32).max(2);
+    // CreateRoundRectRgn's right/bottom edges are exclusive.
+    let rgn = unsafe { CreateRoundRectRgn(0, 0, w + 1, h + 1, radius * 2, radius * 2) };
+    if !rgn.is_null() {
+        unsafe {
+            SetWindowRgn(hwnd_ptr, rgn, 1);
+        }
+    }
+}
+
 pub fn run() {
+    let cli = parse_cli_args(&std::env::args().skip(1).collect::<Vec<_>>());
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            #[cfg(target_os = "windows")]
+            {
+                if let Some(win) = app.get_webview_window("main") {
+                    round_window_corners(&win);
+                    let w = win.clone();
+                    win.on_window_event(move |event| {
+                        if matches!(
+                            event,
+                            tauri::WindowEvent::Resized(_)
+                                | tauri::WindowEvent::ScaleFactorChanged { .. }
+                        ) {
+                            round_window_corners(&w);
+                        }
+                    });
+                }
+            }
+            let _ = app;
+            Ok(())
+        })
         .manage(Task::new())
+        .manage(CliState(Mutex::new(cli)))
         .invoke_handler(tauri::generate_handler![
             list_archive,
             extract_archive,
@@ -1532,6 +1922,9 @@ pub fn run() {
             save_file_dialog,
             reveal_in_folder,
             open_external_url,
+            open_archive_entry,
+            quick_compress,
+            take_cli_action,
             window_action
         ])
         .run(tauri::generate_context!())
@@ -1940,5 +2333,126 @@ mod tests {
         create(&eng, vec![s(&big)], &vol, "7z", None, Some("1"), None, Some("64k")).expect("volume create");
         assert!(root.join("split.7z.001").exists(), "first volume missing");
         assert!(root.join("split.7z.002").exists(), "second volume missing");
+    }
+
+    #[test]
+    fn cli_arguments_map_to_actions() {
+        let abs = if cfg!(windows) { "C:\\tmp\\x.7z" } else { "/tmp/x.7z" };
+        let a = parse_cli_args(&["--extract-here".to_string(), abs.to_string()]).unwrap();
+        assert_eq!(a.action, "extract-here");
+        assert_eq!(a.paths, vec![abs.to_string()]);
+        assert_eq!(a.format, "");
+
+        let c = parse_cli_args(&[
+            "--compress".to_string(),
+            "7Z".to_string(),
+            abs.to_string(),
+        ])
+        .unwrap();
+        assert_eq!(c.action, "compress");
+        assert_eq!(c.format, "7z");
+
+        let bad_format = parse_cli_args(&[
+            "--compress".to_string(),
+            "rar".to_string(),
+            abs.to_string(),
+        ])
+        .unwrap();
+        assert_eq!(bad_format.format, "zip");
+
+        let bare = parse_cli_args(&[abs.to_string()]).unwrap();
+        assert_eq!(bare.action, "open");
+        assert_eq!(bare.paths, vec![abs.to_string()]);
+
+        // Flags from macOS launch services and empty command lines are ignored.
+        assert!(parse_cli_args(&["-psn_0_12345".to_string()]).is_none());
+        assert!(parse_cli_args(&[]).is_none());
+        assert!(parse_cli_args(&["--open".to_string()]).is_none());
+
+        let fresh = parse_cli_args(&["--new-archive".to_string()]).unwrap();
+        assert_eq!(fresh.action, "new-archive");
+        assert!(fresh.paths.is_empty());
+        let fresh_dir = parse_cli_args(&["--new-archive".to_string(), abs.to_string()]).unwrap();
+        assert_eq!(fresh_dir.paths.len(), 1);
+    }
+
+    #[test]
+    fn safe_entry_paths_and_unique_archive_names() {
+        assert_eq!(safe_entry_rel("dir\\sub\\file.txt"), Some("dir/sub/file.txt".to_string()));
+        assert_eq!(safe_entry_rel("sub/b.txt"), Some("sub/b.txt".to_string()));
+        assert_eq!(safe_entry_rel("./a/b.txt"), Some("a/b.txt".to_string()));
+        assert_eq!(safe_entry_rel("a/b/"), Some("a/b".to_string()));
+        assert_eq!(safe_entry_rel("../evil.txt"), None);
+        assert_eq!(safe_entry_rel("a/../../evil"), None);
+        assert_eq!(safe_entry_rel("C:/evil"), None);
+        assert_eq!(safe_entry_rel("/abs"), None);
+        assert_eq!(safe_entry_rel(""), None);
+        assert_eq!(safe_entry_rel("///"), None);
+
+        let root = scratch("uniq");
+        let first = unique_archive_path(&root, "报告", ".zip");
+        assert_eq!(first, root.join("报告.zip"));
+        std::fs::write(&first, b"x").unwrap();
+        let second = unique_archive_path(&root, "报告", ".zip");
+        assert_eq!(second, root.join("报告 (2).zip"));
+        std::fs::write(&second, b"x").unwrap();
+        assert_eq!(unique_archive_path(&root, "报告", ".zip"), root.join("报告 (3).zip"));
+    }
+
+    #[test]
+    fn preview_and_quick_compress_roundtrip() {
+        let eng = engine();
+        let root = scratch("preview");
+        let src = root.join("src");
+        write(&src.join("a.txt"), "alpha");
+        write(&src.join("sub").join("b.txt"), "beta");
+        write(&src.join("sub").join("c.txt"), "gamma");
+
+        let zip = root.join("preview.zip");
+        create(
+            &eng,
+            vec![s(&src.join("a.txt")), s(&src.join("sub"))],
+            &zip,
+            "zip",
+            None,
+            None,
+            None,
+            None,
+        )
+        .expect("zip create");
+
+        // Preview extraction writes only the requested entry under the temp preview root.
+        let out = extract_entry_preview(&eng, Task::new(), &s(&zip), "sub/b.txt", None)
+            .expect("preview extract");
+        assert_eq!(std::fs::read_to_string(&out).unwrap(), "beta");
+        assert!(out.starts_with(preview_root()));
+        let token_dir = out.parent().unwrap().parent().unwrap();
+        assert!(!token_dir.join("a.txt").exists(), "unselected entry must not be extracted");
+        assert!(!token_dir.join("sub").join("c.txt").exists());
+        let _ = std::fs::remove_dir_all(token_dir);
+
+        let bad = extract_entry_preview(&eng, Task::new(), &s(&zip), "../evil.txt", None)
+            .expect_err("path traversal must be rejected");
+        assert_eq!(bad.code, "failed");
+
+        // Quick compress: writes beside the item, strips the file extension in the name,
+        // never overwrites, and the archive holds the selected entry.
+        let dest = quick_compress_impl(&eng, Task::new(), vec![s(&src.join("a.txt"))], "zip".into())
+            .expect("quick compress zip");
+        assert_eq!(PathBuf::from(&dest), src.join("a.zip"));
+        let info = run_list(&eng, Path::new(&dest), None);
+        assert_eq!(info.exit_code, 0, "list error: {}", info.error);
+        assert!(names(&info).iter().any(|n| n == "a.txt"), "{:?}", names(&info));
+
+        let dest2 = quick_compress_impl(&eng, Task::new(), vec![s(&src.join("a.txt"))], "zip".into())
+            .expect("second quick compress");
+        assert_eq!(PathBuf::from(&dest2), src.join("a (2).zip"));
+
+        // Folders keep their name and 7z format.
+        let dest3 = quick_compress_impl(&eng, Task::new(), vec![s(&src.join("sub"))], "7z".into())
+            .expect("quick compress 7z folder");
+        assert_eq!(PathBuf::from(&dest3), src.join("sub.7z"));
+        let info3 = run_list(&eng, Path::new(&dest3), None);
+        assert!(names(&info3).iter().any(|n| n == "sub/b.txt"), "{:?}", names(&info3));
     }
 }

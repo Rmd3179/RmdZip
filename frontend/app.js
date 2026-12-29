@@ -19,7 +19,7 @@
   const $ = (sel) => document.querySelector(sel);
 
   const IS_MAC = document.documentElement.classList.contains('mac');
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.0.1';
   const GITHUB_URL = 'https://github.com/Rmd3179/RmdZip';
 
   // Show keyboard focus rings only after keyboard interaction, so dialogs that
@@ -53,8 +53,11 @@
   const encBadgeText = $('#enc-badge-text');
 
   const colHead = $('#col-head');
+  const sidebar = $('#sidebar');
+  const folderTree = $('#folder-tree');
   const entryList = $('#entry-list');
   const emptyState = $('#empty-state');
+  const titleVersion = $('#title-version');
   const emptyOpen = $('#empty-open');
   const emptyCreate = $('#empty-create');
   const recentBox = $('#recent-box');
@@ -195,6 +198,7 @@
     archivePasswordRecordId: null,
     cwd: '',                  // folder inside archive, '' or 'a/b'
     rows: [],                 // rows of the current folder
+    treeCollapsed: new Set(), // folder paths collapsed in the sidebar tree
     selected: new Set(),
     anchor: null,
     busy: false,
@@ -614,6 +618,7 @@
     renderBreadcrumb();
     renderColHead();
     renderEntries();
+    renderTree();
     updateToolbar();
     renderStatus();
     entryList.scrollTop = 0;
@@ -910,6 +915,83 @@
     return rows;
   }
 
+  // ---------------------------------------------------------------- folder tree (sidebar)
+  /** Build the full folder hierarchy of the open archive (root = the archive itself). */
+  function buildTreeNodes() {
+    const info = state.archive;
+    if (!info) return null;
+    const root = {
+      path: '', name: baseName(info.localPath) || '归档', children: [], isRoot: true,
+    };
+    const map = new Map([['', root]]);
+    for (const r of getArchiveRows()) {
+      if (!r.isDir) continue;
+      const parts = r.path.split('/').filter(Boolean);
+      let acc = '';
+      let parent = root;
+      for (const part of parts) {
+        acc = acc ? `${acc}/${part}` : part;
+        let node = map.get(acc);
+        if (!node) {
+          node = { path: acc, name: part, children: [] };
+          map.set(acc, node);
+          parent.children.push(node);
+        }
+        parent = node;
+      }
+    }
+    const sortNodes = (node) => {
+      node.children.sort((a, b) => SORT_COLLATOR.compare(a.name, b.name));
+      node.children.forEach(sortNodes);
+    };
+    sortNodes(root);
+    return root;
+  }
+
+  function expandTreeFor(path) {
+    const parts = String(path || '').split('/').filter(Boolean);
+    let acc = '';
+    state.treeCollapsed.delete('');
+    for (const part of parts) {
+      acc = acc ? `${acc}/${part}` : part;
+      state.treeCollapsed.delete(acc);
+    }
+  }
+
+  function renderTree() {
+    const has = Boolean(state.archive);
+    sidebar.hidden = !has;
+    if (!has) {
+      folderTree.innerHTML = '';
+      return;
+    }
+    const root = buildTreeNodes();
+    if (!root) return;
+    const out = [];
+    const walk = (node, depth) => {
+      const collapsed = state.treeCollapsed.has(node.path);
+      const hasChildren = node.children.length > 0;
+      const current = state.cwd === node.path;
+      const pad = 6 + depth * 14;
+      let html = `<div class="tree-item${node.isRoot ? ' tree-root' : ''}${current ? ' current' : ''}${collapsed ? ' collapsed' : ''}" role="treeitem" aria-selected="${current ? 'true' : 'false'}" data-path="${esc(node.path)}" style="padding-left:${pad}px">`;
+      if (hasChildren) {
+        html += `<button type="button" class="tree-toggle" data-toggle="${esc(node.path)}" title="${collapsed ? '展开' : '折叠'}" aria-label="${collapsed ? '展开' : '折叠'}" aria-expanded="${collapsed ? 'false' : 'true'}">${iconSvg('chevron-down')}</button>`;
+      } else {
+        html += '<span class="tree-toggle-spacer"></span>';
+      }
+      html += iconSvg(node.isRoot ? 'archive' : 'folder', 'icon tree-ic');
+      html += `<span class="tree-label" title="${esc(node.isRoot ? node.name : node.path)}">${esc(node.name)}</span></div>`;
+      out.push(html);
+      if (hasChildren && !collapsed) node.children.forEach((child) => walk(child, depth + 1));
+    };
+    walk(root, 0);
+    folderTree.innerHTML = out.join('');
+    const cur = folderTree.querySelector('.tree-item.current');
+    if (cur && cur.scrollIntoView) {
+      try { cur.scrollIntoView({ block: 'nearest' }); } catch (_) { /* noop */ }
+    }
+  }
+
   /** Rows matching the current query across the whole archive, sorted per state.search. */
   function buildSearchRows() {
     const tokens = searchTokens(state.search.query);
@@ -1056,6 +1138,7 @@
 
   function renderEntries() {
     const searching = isSearchActive();
+    entryList.classList.toggle('searching', searching);
     const rows = currentRows();
     state.rows = rows;
     // Drop selections that are no longer visible in the current view.
@@ -1098,6 +1181,7 @@
     const has = Boolean(state.archive);
     emptyState.hidden = has;
     entryList.hidden = !has;
+    renderTree();
     if (!has) {
       state.rows = [];
       state.selected = new Set();
@@ -1166,10 +1250,12 @@
     state.cwd = cwd || '';
     state.selected = new Set();
     state.anchor = null;
+    expandTreeFor(state.cwd);
     closeMenu();
     renderBreadcrumb();
     renderColHead();
     renderEntries();
+    renderTree();
     updateToolbar();
     renderStatus();
     entryList.scrollTop = 0;
@@ -1227,12 +1313,15 @@
   function moreMenuItems() {
     const has = Boolean(state.archive);
     const mod = IS_MAC ? '⌘' : 'Ctrl+';
+    const selRows = state.rows.filter((r) => state.selected.has(r.path));
+    const single = selRows.length === 1 ? selRows[0] : null;
     return [
       { label: '打开压缩包…', icon: 'folder-open', key: `${mod}O`, action: pickAndOpen },
       { label: '新建压缩包…', icon: 'plus', key: IS_MAC ? '⇧⌘N' : 'Ctrl+Shift+N', action: () => openCreateDialog() },
       ...recentMenuItems(3),
       { sep: true },
       { label: '添加文件到压缩包…', icon: 'plus', disabled: !has || state.busy, action: () => addFilesToArchive() },
+      { label: '用默认应用打开', icon: 'folder-open', disabled: !single || single.isDir || state.busy, action: () => openEntry(single) },
       { sep: true },
       { label: '测试归档', icon: 'shield', disabled: !has || state.busy, action: runTest },
       { label: '在文件夹中显示', icon: 'folder', disabled: !has || state.busy, action: revealArchive },
@@ -1361,6 +1450,7 @@
     state.archivePasswordSource = mode;
     state.archivePasswordRecordId = recordId;
     state.cwd = '';
+    state.treeCollapsed = new Set();
     state.selected = new Set();
     state.anchor = null;
     resetSearchState();
@@ -1392,6 +1482,7 @@
     state.archive = { ...arch, ...info, entries, localPath: arch.localPath };
     if (opts.resetCwd) {
       state.cwd = '';
+      state.treeCollapsed = new Set();
       state.selected = new Set();
       state.anchor = null;
     } else if (state.cwd) {
@@ -1569,6 +1660,8 @@
         dest: cfg.dest || '',
         overwrite: cfg.overwrite || 'ask',
         entries: cfg.entries === undefined ? null : cfg.entries,
+        entryPath: cfg.entryPath || null,
+        entryName: cfg.entryName || '',
         scopeLabel: cfg.scopeLabel || '',
         doneLabel: cfg.doneLabel || '',
         count: cfg.count || 0,
@@ -1612,6 +1705,7 @@
 
   function gateKindLabel(g) {
     if (g.kind === 'open') return { verb: '打开', title: '打开加密归档', retry: '可以重新打开', fail: '无法打开', icon: 'lock' };
+    if (g.kind === 'unlock') return { verb: '打开', title: '打开归档中的文件', retry: '可以重新打开', fail: '无法打开', icon: 'lock' };
     if (g.kind === 'test') return { verb: '测试', title: '测试加密归档', retry: '可以重新测试', fail: '无法测试', icon: 'shield' };
     if (!g.encrypted) return { verb: '解压', title: '解压归档', retry: '可以重新解压', fail: '无法解压', icon: 'download' };
     return { verb: '解压', title: '解压加密归档', retry: '可以重新解压', fail: '无法解压', icon: 'lock' };
@@ -1646,6 +1740,7 @@
   function gateSubtitle(g) {
     const k = gateKindLabel(g);
     if (g.kind === 'open') return `${g.archiveName} · 请选择本次打开使用的密码`;
+    if (g.kind === 'unlock') return `${g.archiveName}${g.entryName ? ` / ${g.entryName}` : ''} · 请选择本次打开使用的密码`;
     const initialSaved = g.encrypted && !g.attempted && g.mode === 'saved' && g.vaultAvailable;
     return initialSaved
       ? `${g.archiveName} · 请选择本次${k.verb}使用的密码`
@@ -1931,6 +2026,23 @@
       }
     }
 
+    if (g.kind === 'unlock') {
+      try {
+        await invoke('open_archive_entry', {
+          archive: g.archivePath,
+          entry: g.entryPath,
+          password: pw,
+        });
+      } catch (e) {
+        if (gate !== g) return;
+        handleGateInvokeError(g, parseErr(e));
+        return;
+      }
+      if (gate !== g) return;
+      closeGate({ ok: true, password: pw, mode: g.mode, recordId: g.mode === 'saved' ? g.recordId : null });
+      return;
+    }
+
     if (g.kind === 'open') {
       let info = null;
       try {
@@ -2049,7 +2161,7 @@
     };
   }
 
-  async function openExtractDialog() {
+  async function openExtractDialog(opts = {}) {
     if (!state.archive || state.busy || gate) return;
     if (isSearchActive() && state.rows.length === 0) return;
     closeMenu();
@@ -2058,7 +2170,7 @@
     const name = baseName(arch.localPath);
     const scope = computeScope();
     const encrypted = Boolean(arch.encrypted || arch.needs_password);
-    const defaultDest = joinPath(dirName(arch.localPath), stripExt(name) || name);
+    const defaultDest = opts.dest || joinPath(dirName(arch.localPath), stripExt(name) || name);
     const res = await openGate({
       kind: 'extract',
       archivePath: arch.localPath,
@@ -2087,6 +2199,140 @@
       else toast(`已解压 ${scope.count} 个项目到 ${shortDir(res.dest)}`);
     } else {
       toast(`已解压 ${scope.count} 个项目到 ${shortDir(res.dest)}`);
+    }
+  }
+
+  // ---------------------------------------------------------------- in-archive file operations
+  /** Open one file from the archive with the OS default application.
+   *  The backend extracts only that entry into a private temp folder under
+   *  <temp>/rmdzip-preview/ — nothing is written outside the OS temp directory. */
+  async function openEntry(row) {
+    if (!state.archive || state.busy || gate || !row || row.isDir) return;
+    closeMenu();
+    const arch = state.archive;
+    const pw = state.archivePassword || null;
+    if (arch.encrypted && !pw) {
+      await ensureVault();
+      const res = await openGate({
+        kind: 'unlock',
+        archivePath: arch.localPath,
+        archiveName: baseName(arch.localPath),
+        encrypted: true,
+        vaultAvailable: state.vault.available,
+        vaultStore: state.vault.store || vaultStoreName(),
+        records: state.records,
+        recordId: state.archivePasswordRecordId || null,
+        mode: undefined,
+        password: '',
+        dest: '', overwrite: 'ask', entries: null,
+        entryPath: row.path, entryName: row.name,
+        scopeLabel: `打开「${row.name}」`,
+        attempted: false, failed: null,
+      });
+      if (!res || !res.ok) return;
+      state.archivePassword = res.password || null;
+      state.archivePasswordSource = res.mode;
+      state.archivePasswordRecordId = res.recordId;
+      toast(`已用默认应用打开「${row.name}」`);
+      return;
+    }
+    setBusy(true, `正在打开「${row.name}」…`);
+    try {
+      await invoke('open_archive_entry', { archive: arch.localPath, entry: row.path, password: pw });
+      setBusy(false);
+      toast(`已用默认应用打开「${row.name}」`);
+    } catch (e) {
+      setBusy(false);
+      const err = parseErr(e);
+      if (err.code === 'wrong_password' || err.code === 'needs_password') {
+        state.archivePassword = null;
+        state.archivePasswordSource = null;
+        state.archivePasswordRecordId = null;
+        toast('密码错误，无法打开该文件。请重试并输入正确的密码。', true);
+      } else if (err.code === 'uncertain') {
+        notifyDialog({ title: '无法打开文件', message: '无法打开：请检查密码或归档是否损坏。', tone: 'error' });
+      } else if (err.code !== 'cancelled') {
+        notifyDialog({ title: '无法打开文件', message: err.message || '无法打开所选项目。', tone: 'error' });
+      }
+    }
+  }
+
+  function showEntryProperties(row) {
+    if (!row) return;
+    closeMenu();
+    const arch = state.archive;
+    const lines = [
+      `名称　　${row.name}`,
+      `位置　　${row.path}`,
+      `类型　　${typeLabel(row.name, row.isDir)}`,
+      `大小　　${row.isDir ? '—' : fmtSize(row.size)}`,
+      `修改日期　${fmtDate(row.modified) || '未知'}`,
+      `加密　　${row.encrypted ? '是' : '否'}`,
+      `归档　　${arch ? baseName(arch.localPath) : ''}`,
+    ];
+    notifyDialog({ title: '属性', message: lines.join('\n'), okLabel: '好' });
+  }
+
+  // ---------------------------------------------------------------- Explorer context-menu actions
+  /** Run a CLI action received from Windows Explorer verbs (or a path passed on launch). */
+  async function runCliAction(a) {
+    if (!a || typeof a !== 'object') return;
+    const action = String(a.action || '');
+    const paths = Array.isArray(a.paths) ? a.paths.filter((p) => typeof p === 'string' && p) : [];
+    const first = paths[0] || '';
+    if (action === 'compress') {
+      if (!paths.length) return;
+      setBusy(true, '正在压缩…');
+      try {
+        const dest = await invoke('quick_compress', { files: paths, format: a.format === '7z' ? '7z' : 'zip' });
+        setBusy(false);
+        toast(`已压缩为 ${baseName(dest || '') || '压缩包'}`);
+      } catch (e) {
+        setBusy(false);
+        const err = parseErr(e);
+        if (err.code !== 'cancelled') notifyDialog({ title: '压缩失败', message: err.message || '无法压缩所选项目。', tone: 'error' });
+      }
+      return;
+    }
+    if (action === 'new-archive') {
+      openCreateDialog(paths.length ? paths : undefined);
+      return;
+    }
+    if (action === 'add-to') {
+      if (!paths.length) return;
+      openCreateDialog(paths);
+      return;
+    }
+    if (!first) return;
+    if (action === 'open') {
+      await openArchive(first);
+      return;
+    }
+    if (!['extract-here', 'extract-to', 'extract-ask', 'test'].includes(action)) return;
+    if (!(await openArchive(first))) return;
+    if (action === 'test') {
+      await runTest();
+      return;
+    }
+    const arch = state.archive;
+    const name = baseName(arch.localPath);
+    let dest = joinPath(dirName(arch.localPath), stripExt(name) || name);
+    if (action === 'extract-here') dest = dirName(arch.localPath) || '.';
+    await openExtractDialog({ dest });
+  }
+
+  async function consumeCliAction() {
+    let action = null;
+    try {
+      action = await invoke('take_cli_action');
+    } catch (e) {
+      return;
+    }
+    if (!action) return;
+    try {
+      await runCliAction(action);
+    } catch (e) {
+      toast(parseErr(e).message || '无法执行该操作', true);
     }
   }
 
@@ -3027,6 +3273,7 @@
       if (sel.length === 1) {
         const row = state.rows.find((r) => r.path === sel[0]);
         if (row && row.isDir) { e.preventDefault(); enterDir(row.path); }
+        else if (row && !row.isDir) { e.preventDefault(); openEntry(row); }
       }
       return;
     }
@@ -3057,6 +3304,7 @@
   // ---------------------------------------------------------------- init
   function init() {
     appVersionEl.textContent = APP_VERSION;
+    if (titleVersion) titleVersion.textContent = `v${APP_VERSION}`;
 
     // window controls (Windows custom caption; hidden on macOS)
     btnWinMin.addEventListener('click', () => windowAction('minimize'));
@@ -3163,6 +3411,22 @@
       navigateTo(crumb.dataset.cwd || '');
     });
 
+    // folder tree sidebar
+    folderTree.addEventListener('click', (e) => {
+      const toggle = e.target.closest('.tree-toggle');
+      if (toggle) {
+        e.stopPropagation();
+        const p = toggle.dataset.toggle || '';
+        if (state.treeCollapsed.has(p)) state.treeCollapsed.delete(p);
+        else state.treeCollapsed.add(p);
+        renderTree();
+        return;
+      }
+      const item = e.target.closest('.tree-item');
+      if (!item || state.busy) return;
+      navigateTo(item.dataset.path || '');
+    });
+
     // Lazily append the next chunk of a long (search) result list near the bottom.
     entryList.addEventListener('scroll', () => {
       if (renderedCount >= state.rows.length) return;
@@ -3198,30 +3462,40 @@
       const rowEl = e.target.closest('.entry');
       if (!rowEl) return;
       const row = state.rows.find((r) => r.path === rowEl.dataset.path);
-      if (row && row.isDir) enterDir(row.path);
+      if (!row) return;
+      if (row.isDir) enterDir(row.path);
+      else openEntry(row);
     });
     entryList.addEventListener('contextmenu', (e) => {
-      if (state.busy || state.archive == null) return;
+      if (state.busy || gate || state.archive == null) return;
       const rowEl = e.target.closest('.entry');
       if (!rowEl) return;
       e.preventDefault();
       const path = rowEl.dataset.path;
       if (!state.selected.has(path)) selectSingle(path);
       const sel = state.selected.size;
+      const selRows = state.rows.filter((r) => state.selected.has(r.path));
+      const single = selRows.length === 1 ? selRows[0] : null;
       const fakeAnchor = {
         getBoundingClientRect: () => ({ left: e.clientX, top: e.clientY, right: e.clientX, bottom: e.clientY }),
         classList: { add() {}, remove() {} },
         dataset: {},
         contains: () => false,
       };
-      openMenu([
-        { label: '解压所选项目…', icon: 'download', disabled: state.busy, action: openExtractDialog },
-        { sep: true },
-        { label: '重命名', icon: 'pencil', key: 'F2', disabled: sel !== 1, action: renameSelected },
-        { label: '删除', icon: 'trash', danger: true, disabled: state.busy, action: deleteSelected },
-        { sep: true },
-        { label: '在文件夹中显示归档', icon: 'folder', action: revealArchive },
-      ], fakeAnchor, 'left');
+      const items = [];
+      if (single && single.isDir) {
+        items.push({ label: '打开文件夹', icon: 'folder-open', key: 'Enter', action: () => enterDir(single.path) });
+      } else if (single) {
+        items.push({ label: '打开', icon: 'folder-open', key: 'Enter', action: () => openEntry(single) });
+      }
+      items.push({ label: sel === 1 ? '解压所选项目…' : `解压所选 ${sel} 个项目…`, icon: 'download', disabled: state.busy, action: openExtractDialog });
+      items.push({ sep: true });
+      items.push({ label: '重命名', icon: 'pencil', key: 'F2', disabled: sel !== 1, action: renameSelected });
+      items.push({ label: '删除', icon: 'trash', danger: true, disabled: state.busy, action: deleteSelected });
+      if (single) items.push({ label: '属性', icon: 'info', action: () => showEntryProperties(single) });
+      items.push({ sep: true });
+      items.push({ label: '在文件夹中显示归档', icon: 'folder', action: revealArchive });
+      openMenu(items, fakeAnchor, 'left');
     });
     emptyOpen.addEventListener('click', pickAndOpen);
     emptyCreate.addEventListener('click', () => openCreateDialog());
@@ -3390,6 +3664,8 @@
     // Warm up the vault probe and the recent-files list in the background (no UI blocking).
     ensureVault().catch(() => {});
     loadRecent().catch(() => {});
+    // Explorer context-menu verbs / archive path passed on the command line.
+    consumeCliAction().catch(() => {});
   }
 
   init();
