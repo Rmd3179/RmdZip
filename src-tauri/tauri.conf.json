@@ -53,6 +53,11 @@
         "installerHooks": "windows/hooks.nsh"
       },
       "wix": {
+        "language": {
+          "en-US": {
+            "localePath": "windows/en-US.wxl"
+          }
+        },
         "fragmentPaths": ["windows/context-menu.wxs"],
         "componentRefs": ["RmdZipContextMenu"]
       }

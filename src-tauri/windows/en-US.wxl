@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Custom WiX localization: keep the installer UI in English, but set the MSI
+     database code page to 936 (Simplified Chinese / GBK) so the Explorer context
+     menu entries in context-menu.wxs can contain Chinese labels. -->
+<WixLocalization Culture="en-us" Codepage="936" xmlns="http://schemas.microsoft.com/wix/2006/localization">
+  <String Id="TauriLanguage">1033</String>
+  <String Id="TauriCodepage">936</String>
+  <String Id="LaunchApp">Launch RmdZip</String>
+  <String Id="DowngradeErrorMessage">A newer version of RmdZip is already installed.</String>
+  <String Id="PathEnvVarFeature">Add the install location of the RmdZip executable to the PATH system environment variable. This allows the RmdZip executable to be called from any location.</String>
+  <String Id="InstallAppFeature">Installs RmdZip.</String>
+</WixLocalization>
